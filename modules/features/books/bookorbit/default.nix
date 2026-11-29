@@ -5,6 +5,7 @@
       config,
       lib,
       pkgs,
+      inputs,
       ...
     }:
     let
@@ -15,6 +16,8 @@
       port = 3002;
     in
     {
+      imports = [ inputs.already-got-it.nixosModules.default ];
+
       options.my.services.bookorbit.enable = mkEnableOption "BookOrbit reading platform";
 
       config = mkIf cfg.enable {
@@ -46,8 +49,22 @@
           ];
         };
 
+        # BookOrbit cannot search by ASIN, and its metadata parser drops Calibre's
+        # MOBI-ASIN and AMAZON_JP identifiers, so Amazon pages ask
+        # already-got-it, which reads Calibre's own database instead.
+        services.already-got-it = {
+          enable = true;
+          library = "/data/books";
+          publicUrl = "http://${domain}/already-got-it";
+        };
+
         services.caddy.virtualHosts."http://${domain}".extraConfig = ''
-          reverse_proxy localhost:${toString port}
+          handle_path /already-got-it/* {
+            reverse_proxy localhost:${toString config.services.already-got-it.port}
+          }
+          handle {
+            reverse_proxy localhost:${toString port}
+          }
         '';
 
         sops.secrets."bookorbit/env" = {

@@ -106,6 +106,10 @@
       inputs.pre-commit-hooks.follows = "git-hooks";
     };
     # Applications
+    already-got-it = {
+      url = "git+https://git.natsukium.com/natsukium/already-got-it";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     brew-api = {
       url = "github:BatteredBunny/brew-api";
       flake = false;
