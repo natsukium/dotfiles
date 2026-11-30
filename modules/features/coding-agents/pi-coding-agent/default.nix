@@ -10,11 +10,24 @@
     let
       cfg = config.my.programs.pi-coding-agent;
 
-      # Merge source for the mutable settings.json installed by the
-      # activation script below.
-      settingsFile =
-        (pkgs.formats.json { }).generate "pi-coding-agent-settings.json"
-          config.programs.pi-coding-agent.settings;
+      jsonFormat = pkgs.formats.json { };
+
+      # Merge sources for the mutable files installed by the activation
+      # script below.
+      settingsFile = jsonFormat.generate "pi-coding-agent-settings.json" config.programs.pi-coding-agent.settings;
+      mcpFile = jsonFormat.generate "pi-coding-agent-mcp.json" { mcpServers = cfg.mcpServers; };
+
+      mergeInto = target: source: ''
+        target="${target}"
+        mkdir -p "$(dirname "$target")"
+        if [[ -e "$target" ]]; then
+          jq -s '.[0] * .[1]' "$target" ${source} > "$target.tmp"
+          mv "$target.tmp" "$target"
+        else
+          # cat, not cp: cp would inherit the store file's read-only mode.
+          cat ${source} > "$target"
+        fi
+      '';
 
       piReviewSkillExtension = pkgs.replaceVars ./extensions/pi-review-skill.ts {
         piReviewSkill = config.my.programs.coding-agents.skills.pi-review;
@@ -23,6 +36,12 @@
     {
       options.my.programs.pi-coding-agent = {
         enable = lib.mkEnableOption "pi coding agent CLI";
+
+        mcpServers = lib.mkOption {
+          inherit (jsonFormat) type;
+          default = { };
+          description = "Entries merged into the `mcpServers` object of pi's user-level mcp.json.";
+        };
       };
 
       config = lib.mkIf cfg.enable {
@@ -63,27 +82,21 @@
             ./extensions/otel-metrics.ts;
         };
 
-        # pi's /settings UI writes settings.json in place, which fails on the
-        # read-only store symlink the upstream module installs. pi has no
-        # include mechanism for settings files, so each switch deep-merges the
-        # Nix-declared keys over a mutable live copy instead; UI-only values
-        # survive.
+        # pi's /settings and /mcp UIs write settings.json and mcp.json in
+        # place, which fails on the read-only store symlink home.file would
+        # install. pi has no include mechanism for either file, so each switch
+        # deep-merges the Nix-declared keys over a mutable live copy instead;
+        # UI-only values such as a server's enabled state survive.
         home.file."${config.programs.pi-coding-agent.configDir}/settings.json".enable = false;
 
         home.activation.pi-coding-agent-settings =
           inputs.home-manager.lib.hm.dag.entryAfter [ "linkGeneration" ]
-            ''
-              dir="${config.programs.pi-coding-agent.configDir}"
-              target="$dir/settings.json"
-              mkdir -p "$dir"
-              if [[ -e "$target" ]]; then
-                jq -s '.[0] * .[1]' "$target" ${settingsFile} > "$target.tmp"
-                mv "$target.tmp" "$target"
-              else
-                # cat, not cp: cp would inherit the store file's read-only mode.
-                cat ${settingsFile} > "$target"
-              fi
-            '';
+            (
+              mergeInto "${config.programs.pi-coding-agent.configDir}/settings.json" settingsFile
+              + lib.optionalString (cfg.mcpServers != { }) (
+                mergeInto "${config.programs.pi-coding-agent.configDir}/mcp.json" mcpFile
+              )
+            );
       };
     };
 }

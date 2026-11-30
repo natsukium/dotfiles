@@ -20,6 +20,7 @@
       ./accounts.nix
       ./claude-code.nix
       ./git.nix
+      ./pi-coding-agent.nix
     ];
 
     home.packages = with pkgs; [
