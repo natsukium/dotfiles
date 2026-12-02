@@ -29,6 +29,20 @@
       matchDepNames: ["Jezza34000/homeassistant_petkit", "Jezza34000/py-petkit-api"],
       groupName: "petkit",
     },
+    // paperless-gpt also pins its Go and npm dependencies by hash, which
+    // update-nix-hash cannot compute; nix-update rebuilds each fixed-output
+    // derivation instead, the web app being a package of its own.
+    {
+      matchDepNames: ["icereed/paperless-gpt"],
+      postUpgradeTasks: {
+        commands: [
+          "nix-update --flake --version=skip paperless-gpt",
+          "nix-update --flake --version=skip paperless-gpt-web",
+        ],
+        fileFilters: ["**/*.nix"],
+        executionMode: "update",
+      },
+    },
   ],
   // Nix expressions that pin a source by hand are invisible to every stock
   // manager, so I annotate the version string with what the file cannot
