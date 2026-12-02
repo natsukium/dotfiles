@@ -47,6 +47,20 @@
 
   system.stateVersion = 6;
 
+  services.paperless = {
+    enable = true;
+    settings.PAPERLESS_OCR_LANGUAGE = "jpn+eng";
+    # Deriving the list from PAPERLESS_OCR_LANGUAGE would rebuild tesseract,
+    # ocrmypdf and paperless-ngx locally instead of fetching them from the cache.
+    tesseractLanguages = null;
+    passwordFile = config.sops.secrets."paperless/admin-password".path;
+  };
+
+  sops.secrets."paperless/admin-password" = {
+    sopsFile = ./secrets.yaml;
+    owner = config.services.paperless.user;
+  };
+
   my.services.timemachine.enableLocalSnapshot = true;
 
   nix.settings = {
