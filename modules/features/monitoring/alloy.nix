@@ -34,15 +34,33 @@ let
 in
 {
   flake.modules.nixos.alloy =
-    { config, ... }:
+    { config, pkgs, ... }:
     let
       cfg = config.my.services.alloy;
+
+      configDir = pkgs.linkFarm "alloy-config" (
+        lib.mapAttrsToList (name: _: {
+          name = "${name}.alloy";
+          path = config.environment.etc."alloy/${name}.alloy".source;
+        }) cfg.configs
+      );
     in
     options
     // {
       config = lib.mkIf cfg.enable {
         services.alloy.enable = true;
         services.alloy.extraFlags = [ "--stability.level=${cfg.stabilityLevel}" ];
+        # The upstream check runs `alloy validate` without extraFlags, so it
+        # rejects any component below generally-available.
+        services.alloy.checkConfig = false;
+        system.checks = [
+          (pkgs.runCommand "alloy-config-checked" { nativeBuildInputs = [ config.services.alloy.package ]; }
+            ''
+              alloy validate --stability.level=${cfg.stabilityLevel} ${configDir}
+              touch $out
+            ''
+          )
+        ];
         environment.etc = lib.mapAttrs' (
           name: text: lib.nameValuePair "alloy/${name}.alloy" { inherit text; }
         ) cfg.configs;
