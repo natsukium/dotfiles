@@ -61,6 +61,69 @@
     owner = config.services.paperless.user;
   };
 
+  # Tesseract still misreads shop names and most of a photographed receipt, so
+  # paperless-gpt re-OCRs documents with a vision model. Gemma 4 31B read the
+  # most fields correctly of the local models tried. It runs on llama.cpp
+  # because nixpkgs builds Ollama without MLX, which Ollama requires for this
+  # model.
+  services.llama-cpp = {
+    enable = true;
+    port = 28983;
+    extraFlags = [
+      "-hf"
+      "ggml-org/gemma-4-31B-it-GGUF:Q8_0"
+      "-ngl"
+      "999"
+      "-c"
+      "16384"
+      "-np"
+      "1"
+      # The default batch of 512 caps an image at 512 tokens, which loses
+      # detail on a full receipt.
+      "-ub"
+      "2048"
+      "-b"
+      "2048"
+      "--jinja"
+      # Thinking made up four fifths of the generated tokens without
+      # improving the transcription.
+      "--chat-template-kwargs"
+      ''{"enable_thinking":false}''
+      "--reasoning-budget"
+      "0"
+    ];
+  };
+
+  services.paperless-gpt = {
+    enable = true;
+    port = 28982;
+    environmentFile = config.sops.secrets."paperless-gpt/environment".path;
+    settings = {
+      PAPERLESS_BASE_URL = "http://127.0.0.1:${toString config.services.paperless.port}";
+      LLM_PROVIDER = "openai";
+      LLM_MODEL = "gemma-4-31b";
+      VISION_LLM_PROVIDER = "openai";
+      VISION_LLM_MODEL = "gemma-4-31b";
+      OPENAI_BASE_URL = "http://127.0.0.1:${toString config.services.llama-cpp.port}/v1";
+      # Required by the client but ignored by llama-server.
+      OPENAI_API_KEY = "unused";
+      OCR_PROVIDER = "llm";
+      # Receipts issued as PDFs already carry exact text.
+      OCR_SKIP_DIGITAL_PAGES = "true";
+      # Caps a transcription that falls into repeating itself.
+      VISION_LLM_MAX_TOKENS = "1500";
+      LLM_LANGUAGE = "Japanese";
+    };
+    # The default prompt asks to preserve the layout, which made the model pad
+    # lines with spaces and, on one receipt, never stop.
+    prompts."ocr_prompt.tmpl" = ./paperless-gpt-ocr-prompt.tmpl;
+  };
+
+  sops.secrets."paperless-gpt/environment" = {
+    sopsFile = ./secrets.yaml;
+    owner = "_paperless-gpt";
+  };
+
   my.services.timemachine.enableLocalSnapshot = true;
 
   nix.settings = {
