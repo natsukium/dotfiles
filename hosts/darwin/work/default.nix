@@ -49,7 +49,24 @@
 
   services.paperless = {
     enable = true;
-    settings.PAPERLESS_OCR_LANGUAGE = "jpn+eng";
+    settings = {
+      PAPERLESS_OCR_LANGUAGE = "jpn+eng";
+      # Files receipts the way they were kept on Drive, from the date, issuer
+      # and amount that paperless-gpt fills in. Monetary fields are stored as
+      # JPY110000.00.
+      PAPERLESS_FILENAME_FORMAT = "{{ created_year }}/{{ created_month }}/{{ created }}_{{ correspondent }}_{{ custom_fields|get_cf_value('金額', '')|replace('JPY', '')|replace('.00', '') }}";
+      PAPERLESS_FILENAME_FORMAT_REMOVE_NONE = true;
+    };
+    # A nightly copy of the originals under the same names, browsable as
+    # plain PDFs; archives and thumbnails can be regenerated after an import.
+    exporter = {
+      enable = true;
+      settings = {
+        use-filename-format = true;
+        no-archive = true;
+        no-thumbnail = true;
+      };
+    };
     # Deriving the list from PAPERLESS_OCR_LANGUAGE would rebuild tesseract,
     # ocrmypdf and paperless-ngx locally instead of fetching them from the cache.
     tesseractLanguages = null;
@@ -110,6 +127,8 @@
       OCR_PROVIDER = "llm";
       # Receipts issued as PDFs already carry exact text.
       OCR_SKIP_DIGITAL_PAGES = "true";
+      # No document types are defined; the category is a tag.
+      AUTO_GENERATE_DOCUMENT_TYPE = "false";
       # Caps a transcription that falls into repeating itself.
       VISION_LLM_MAX_TOKENS = "1500";
       LLM_LANGUAGE = "Japanese";
@@ -117,6 +136,11 @@
     # The default prompt asks to preserve the layout, which made the model pad
     # lines with spaces and, on one receipt, never stop.
     prompts."ocr_prompt.tmpl" = ./paperless-gpt-ocr-prompt.tmpl;
+    # The file name already carries the date and amount, so the title only
+    # needs to say who issued the receipt. Chains are collapsed to one
+    # correspondent so a hotel's receipts are not split across its branches.
+    prompts."title_prompt.tmpl" = ./paperless-gpt-title-prompt.tmpl;
+    prompts."correspondent_prompt.tmpl" = ./paperless-gpt-correspondent-prompt.tmpl;
   };
 
   sops.secrets."paperless-gpt/environment" = {
