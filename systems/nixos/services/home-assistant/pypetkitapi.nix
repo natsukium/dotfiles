@@ -14,14 +14,14 @@
 buildPythonPackage (finalAttrs: {
   pname = "pypetkitapi";
   # renovate: datasource=github-releases depName=Jezza34000/py-petkit-api
-  version = "1.31.1";
+  version = "1.31.2";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "Jezza34000";
     repo = "py-petkit-api";
     tag = finalAttrs.version;
-    hash = "sha256-Gpgtg+Mee1+Q+2B+kvNpCHMkD/7Ay7pvHbu+OzmkdLc=";
+    hash = "sha256-yrMju6w47X+QBIPYHy59f/UT1z475ThhdXtv5ygaWFg=";
   };
 
   build-system = [ hatchling ];
