@@ -128,6 +128,10 @@ in
           ];
         };
 
+        home.packages = lib.optional pkgs.stdenv.hostPlatform.isDarwin (
+          pkgs.emacs-client-app.override { emacs = config.programs.emacs.finalPackage; }
+        );
+
         xdg.configFile."emacs/init.el".source = tangleEl pkgs ./init.org;
         xdg.configFile."emacs/early-init.el".source = tangleEl pkgs ./early-init.org;
         xdg.configFile."emacs/package-quickstart.el".source = "${quickstart pkgs}/package-quickstart.el";

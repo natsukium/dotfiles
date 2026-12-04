@@ -5762,6 +5762,8 @@ in
 
         <<emacs-daemon-path>>
 
+        <<emacs-client-app>>
+
         xdg.configFile."emacs/init.el".source = tangleEl pkgs ./init.org;
         xdg.configFile."emacs/early-init.el".source = tangleEl pkgs ./early-init.org;
         xdg.configFile."emacs/package-quickstart.el".source = "${quickstart pkgs}/package-quickstart.el";
@@ -5858,6 +5860,22 @@ launchd.agents = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
     "/sbin"
   ];
 };
+#+end_src
+
+*** Emacs Client.app
+
+=services.emacs.client.enable= only writes a Linux desktop entry, so on
+macOS the daemon could be reached from a terminal but not from Finder, the
+Dock, or Spotlight. Emacs Client.app from my NUR fills that gap: it hands
+opened files and =org-protocol://= URLs to =emacsclient=. I point it at
+=finalPackage= because a daemon the app starts on demand should load the
+same packages as the one launchd runs.
+
+#+NAME: emacs-client-app
+#+begin_src nix
+home.packages = lib.optional pkgs.stdenv.hostPlatform.isDarwin (
+  pkgs.emacs-client-app.override { emacs = config.programs.emacs.finalPackage; }
+);
 #+end_src
 
 *** early-init.org
