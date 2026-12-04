@@ -1,7 +1,7 @@
 [project]
 name = "plamo-translate"
 version = "0"
-requires-python = "==3.15.*"
+requires-python = "==3.12.*"
 dependencies = ["vllm", "vllm-metal"]
 
 [tool.uv]
@@ -12,10 +12,13 @@ override-dependencies = [
   "torchvision==0.30.0.dev20261013",
   "torchaudio==2.11.0.dev20261013",
 ]
+# 5.1 ships only a macOS 15 wheel, which pyproject.nix rejects for nixpkgs'
+# older deployment target and falls back to an sdist build that fails.
+constraint-dependencies = ["opencv-python-headless<5.1"]
 
 [tool.uv.sources]
-vllm = { url = "https://github.com/vllm-project/vllm/releases/download/v0.33.0rc3/vllm-0.33.0%2Bcpu-cp38-abi3-macosx_11_0_arm64.whl" }
-vllm-metal = { url = "https://github.com/vllm-project/vllm-metal/releases/download/v0.33.0/vllm_metal-0.33.0-cp312-cp312-macosx_15_0_arm64.whl" }
+vllm = { url = "https://github.com/vllm-project/vllm/releases/download/v0.34.0/vllm-0.34.0%2Bcpu-cp38-abi3-macosx_11_0_arm64.whl" }
+vllm-metal = { url = "https://github.com/vllm-project/vllm-metal/releases/download/v0.34.0/vllm_metal-0.34.0-cp312-cp312-macosx_15_0_arm64.whl" }
 torch = { url = "https://download-r2.pytorch.org/whl/nightly/cpu/torch-2.16.0.dev20261013-cp312-cp312-macosx_14_0_arm64.whl" }
 torchvision = { url = "https://download-r2.pytorch.org/whl/nightly/cpu/torchvision-0.30.0.dev20261013-py3-none-macosx_14_0_arm64.whl" }
 torchaudio = { url = "https://download-r2.pytorch.org/whl/nightly/cpu/torchaudio-2.11.0.dev20261013-py3-none-macosx_14_0_arm64.whl" }
