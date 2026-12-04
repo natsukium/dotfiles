@@ -63,6 +63,11 @@
       # the path of every instance rather than opting in per repository.
       updateNixHash = pkgs.callPackage ./update-nix-hash.nix { };
 
+      # vllm-metal records which vLLM core and torch nightly each release was
+      # built against, so a bump to its wheel URL determines the rest of a uv
+      # project's pins; Renovate itself can only move the one URL it tracks.
+      syncVllmMetal = pkgs.callPackage ./sync-vllm-metal.nix { };
+
       mkService =
         name: instance:
         nameValuePair "renovate-${name}" {
@@ -77,6 +82,7 @@
             config.systemd.package
             pkgs.git
             updateNixHash
+            syncVllmMetal
           ]
           ++ optional (instance.githubApp != null) pkgs.gh-token
           ++ instance.runtimePackages;
@@ -255,5 +261,6 @@
       # so its unit tests are what stands between a parsing regression and a
       # wrong hash committed to a pull request.
       checks.update-nix-hash = (pkgs.callPackage ./update-nix-hash.nix { }).tests.pytest;
+      checks.sync-vllm-metal = (pkgs.callPackage ./sync-vllm-metal.nix { }).tests.pytest;
     };
 }

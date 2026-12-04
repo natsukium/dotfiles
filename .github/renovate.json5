@@ -43,6 +43,25 @@
         executionMode: "update",
       },
     },
+    // plamo-translate's pins all follow from the vllm-metal release, which
+    // sync-vllm-metal reads back. CI builds the environment but cannot run it
+    // on Metal, so I merge by hand after starting the server.
+    {
+      matchDepNames: ["vllm-project/vllm-metal"],
+      automerge: false,
+      postUpgradeTasks: {
+        commands: ["sync-vllm-metal {{{packageFile}}}"],
+        fileFilters: ["**/pyproject.toml", "**/uv.lock"],
+        executionMode: "update",
+      },
+    },
+    // The pep621 manager would otherwise raise requires-python past the
+    // cp312-only wheels and refresh the lock outside that manual review.
+    {
+      matchManagers: ["pep621"],
+      matchFileNames: ["modules/features/plamo-translate/pyproject.toml"],
+      enabled: false,
+    },
   ],
   // Nix expressions that pin a source by hand are invisible to every stock
   // manager, so I annotate the version string with what the file cannot
@@ -62,6 +81,19 @@
       matchStrings: [
         '# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: extractVersion=(?<extractVersion>\\S+))?\\s+version = "(?<currentValue>[^"]+)"',
       ],
+    },
+    // The tag and the wheel filename both carry the version, so the match spans
+    // both and Renovate replaces every occurrence inside it.
+    {
+      customType: "regex",
+      managerFilePatterns: ["/(^|/)pyproject\\.toml$/"],
+      matchStrings: [
+        'vllm-project/vllm-metal/releases/download/v(?<currentValue>[^/]+)/vllm_metal-[^"]+',
+      ],
+      depNameTemplate: "vllm-project/vllm-metal",
+      datasourceTemplate: "github-releases",
+      extractVersionTemplate: "^v(?<version>.+)$",
+      versioningTemplate: "pep440",
     },
   ],
   // Bumping the version alone leaves the hash beside it stale, and the pull
