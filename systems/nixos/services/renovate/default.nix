@@ -63,12 +63,14 @@
         # to the App instead of to an unverified local git author.
         platformCommit = "enabled";
         # postUpgradeTasks runs nothing unless the command matches; I allow only
-        # update-nix-hash and a hashes-only nix-update so a repository config
-        # cannot turn a dependency bump into arbitrary code execution on this
-        # host.
+        # update-nix-hash, a hashes-only nix-update and sync-vllm-metal (whose
+        # lock regeneration is what Renovate's own uv support runs anyway) so a
+        # repository config cannot turn a dependency bump into arbitrary code
+        # execution on this host.
         allowedCommands = [
           "^update-nix-hash .+$"
           "^nix-update --flake --version=skip [A-Za-z0-9_.-]+$"
+          "^sync-vllm-metal [A-Za-z0-9_./-]+/pyproject\\.toml$"
         ];
       };
     };
