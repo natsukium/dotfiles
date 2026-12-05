@@ -104,6 +104,12 @@ inherits only the minimal launchd environment, which lacks Nix-related
 variables. Without these, =direnv export= may produce incomplete
 results. ([[https://github.com/purcell/envrc/issues/92][envrc#92]])
 
+A daemon has no =window-system= at init, so on macOS I also initialize
+when =daemonp= is true. Whenever the launchd daemon is down, Emacs
+Client.app starts a fresh one with =emacsclient -a ''=, and that daemon
+inherits the PATH of whatever launched the app; from Vicinae this has
+no Nix profile on it.
+
 Separately, fish sources =conf.d/*.fish= even for non-interactive
 invocations (=fish -c "..."=). nix-darwin places environment setup
 scripts there that re-initialize PATH from system profiles when guard
@@ -117,7 +123,8 @@ constructed—even though envrc itself applied the correct environment.
 (use-package exec-path-from-shell
   :ensure t
   :config
-  (when (memq window-system '(mac ns x))
+  (when (or (memq window-system '(mac ns x))
+            (and (daemonp) (eq system-type 'darwin)))
     (dolist (var '("SSH_AUTH_SOCK" "SSH_AGENT_PID" "GPG_AGENT_INFO"
                    "LANG" "LC_CTYPE" "NIX_SSL_CERT_FILE" "NIX_PATH"
                    "__fish_nixos_env_preinit_sourced"

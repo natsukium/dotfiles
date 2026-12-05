@@ -117,6 +117,7 @@ in
         };
 
         launchd.agents = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+          emacs.config.KeepAlive = lib.mkForce true;
           emacs.config.EnvironmentVariables.PATH = lib.concatStringsSep ":" [
             "${config.home.profileDirectory}/bin"
             "/run/current-system/sw/bin"

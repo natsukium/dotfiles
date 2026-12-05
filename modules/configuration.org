@@ -5847,9 +5847,15 @@ native compilation, which on a machine without Xcode is the stub that
 opens the Command Line Tools installer. I hand the agent a =PATH= of its
 own.
 
+Home Manager restarts the agent only when it crashes or fails, so a
+clean =kill-emacs= left it down until the next login, and Emacs Client.app
+then started a daemon of its own that inherited the launcher's
+environment instead of this one. I keep it alive unconditionally.
+
 #+NAME: emacs-daemon-path
 #+begin_src nix
 launchd.agents = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+  emacs.config.KeepAlive = lib.mkForce true;
   emacs.config.EnvironmentVariables.PATH = lib.concatStringsSep ":" [
     "${config.home.profileDirectory}/bin"
     "/run/current-system/sw/bin"
