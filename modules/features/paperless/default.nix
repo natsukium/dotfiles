@@ -4,6 +4,7 @@
   # my.* namespace so it can be proposed upstream unchanged.
   flake.modules.darwin.paperless = ./darwin-module.nix;
   flake.modules.darwin.paperless-gpt = ./paperless-gpt-darwin-module.nix;
+  flake.modules.nixos.paperless-gpt = ./paperless-gpt-nixos-module.nix;
 
   perSystem =
     { pkgs, ... }:
