@@ -19,7 +19,14 @@ let
     pname = "paperless-gpt-web";
     inherit version src;
     sourceRoot = "${src.name}/web-app";
-    npmDepsHash = "sha256-6ZkO5pVQfJKYGpgUEKS/AXy/bfuot8cOJ2o+Z087HWM=";
+    # @swc/core 1.16.13 unpacks its native addon into a cache whose every
+    # parent must be owned by the build user or root. The Linux sandbox root
+    # belongs to the overflow uid, so vite fails with a bare "Failed to load
+    # native binding". 1.16.17 added an opt-out; drop the patch once upstream
+    # locks a newer @swc/core.
+    patches = [ ./paperless-gpt-swc-core.patch ];
+    env.SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK = "1";
+    npmDepsHash = "sha256-z1/2NsPaThEzfqtpE3KJ69U5j/n9hTKCFrHicgJdZzg=";
     # cpu-features, pulled in by the e2e test tooling, fails to compile and is
     # not needed to build the bundle.
     npmFlags = [ "--ignore-scripts" ];
