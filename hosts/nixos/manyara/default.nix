@@ -1,6 +1,7 @@
 {
   inputs,
   config,
+  lib,
   pkgs,
   ...
 }:
@@ -105,6 +106,107 @@
   services.simple-wol-manager = {
     enable = true;
     host = "0.0.0.0";
+  };
+
+  services.paperless = {
+    enable = true;
+    database.createLocally = true;
+    passwordFile = config.sops.secrets."paperless/admin-password".path;
+    settings = {
+      # services.paperless.domain would hard-code an https URL, but the home
+      # vhosts are plain http behind Caddy.
+      PAPERLESS_URL = "http://paperless.home.natsukium.com";
+      # PAPERLESS_URL alone limits the accepted Host to that name, which
+      # answers paperless-gpt's requests to the loopback address with 400.
+      PAPERLESS_ALLOWED_HOSTS = "paperless.home.natsukium.com,127.0.0.1,localhost";
+      PAPERLESS_OCR_LANGUAGE = "jpn+eng";
+    };
+    # Deriving the list from PAPERLESS_OCR_LANGUAGE would rebuild tesseract,
+    # ocrmypdf and paperless-ngx locally instead of fetching them from the cache.
+    tesseractLanguages = null;
+    # The export holds the originals and a manifest of the database, which is
+    # all document_importer needs to rebuild the instance.
+    exporter.enable = true;
+  };
+
+  my.services.restic.backups.paperless.paths = [ config.services.paperless.exporter.directory ];
+
+  services.caddy.virtualHosts."http://paperless.home.natsukium.com".extraConfig = ''
+    reverse_proxy localhost:${toString config.services.paperless.port}
+  '';
+
+  sops.secrets."paperless/admin-password" = {
+    sopsFile = ./paperless.yaml;
+    owner = config.services.paperless.user;
+  };
+
+  # Tesseract misreads much of a photographed Japanese document, so
+  # paperless-gpt re-OCRs it with a vision model. manyara has no GPU, so it
+  # borrows the work host's Muse Glimmer 1.5 behind llm.home.natsukium.com,
+  # the model its coding agents keep loaded, so llama-swap does not swap it
+  # out for each document. OCR waits while that host is asleep.
+  services.paperless-gpt = {
+    enable = true;
+    port = 28982;
+    settings = {
+      PAPERLESS_BASE_URL = "http://127.0.0.1:${toString config.services.paperless.port}";
+      PAPERLESS_PUBLIC_URL = config.services.paperless.settings.PAPERLESS_URL;
+      LLM_PROVIDER = "openai";
+      LLM_MODEL = "muse-glimmer-1-5:no-think";
+      VISION_LLM_PROVIDER = "openai";
+      VISION_LLM_MODEL = "muse-glimmer-1-5:no-think";
+      OPENAI_BASE_URL = "https://llm.home.natsukium.com/v1";
+      # Required by the client but ignored by llama-swap.
+      OPENAI_API_KEY = "unused";
+      OCR_PROVIDER = "llm";
+      OCR_SKIP_DIGITAL_PAGES = "true";
+      # Caps a transcription that falls into repeating itself.
+      VISION_LLM_MAX_TOKENS = "1500";
+      LLM_LANGUAGE = "Japanese";
+      # While the work host sleeps every request fails at once, and the
+      # default of three attempts would fail-tag a document within minutes
+      # instead of leaving it for the night.
+      OCR_MAX_RETRIES = "0";
+      AUTO_TAG_MAX_RETRIES = "0";
+    };
+    # The default prompt asks to preserve the layout, which made the model pad
+    # lines with spaces on the work host.
+    prompts."ocr_prompt.tmpl" = ./paperless-gpt-ocr-prompt.tmpl;
+  };
+
+  # A token issued from the declared admin account keeps the Paperless
+  # credential out of sops; drf_create_token returns the existing token on
+  # every later start.
+  systemd.services.paperless-gpt = {
+    wants = [ "paperless-web.service" ];
+    after = [ "paperless-web.service" ];
+    serviceConfig = {
+      RuntimeDirectory = "paperless-gpt";
+      ExecStartPre = [
+        "+${pkgs.writeShellScript "paperless-gpt-token" ''
+          set -euo pipefail
+          token=$(${lib.getExe config.services.paperless.manage} drf_create_token admin \
+            | ${lib.getExe pkgs.gnused} -n 's/^Generated token \([0-9a-f]*\) for user .*/\1/p')
+          [[ -n $token ]]
+          umask 077
+          printf 'PAPERLESS_API_TOKEN=%s\n' "$token" > /run/paperless-gpt/token.env
+        ''}"
+        # paperless-gpt only touches documents carrying its trigger tags.
+        # Matching every document makes Paperless attach both on
+        # consumption, and only then, so a processed document is not picked
+        # up again. paperless-gpt holds the metadata step until OCR is done.
+        "+${pkgs.writeShellScript "paperless-gpt-trigger-tags" ''
+          exec ${lib.getExe config.services.paperless.manage} shell --command ${lib.escapeShellArg ''
+            from documents.models import MatchingModel, Tag
+            for name in ("paperless-gpt-ocr-auto", "paperless-gpt-auto"):
+                Tag.objects.update_or_create(name=name, defaults={"match": ".*", "matching_algorithm": MatchingModel.MATCH_REGEX})
+          ''}
+        ''}"
+      ];
+      # systemd reads the file before each command, so it must be allowed to
+      # be missing for the ExecStartPre lines that run before it is written.
+      EnvironmentFile = [ "-/run/paperless-gpt/token.env" ];
+    };
   };
 
   services.syncthing = {
