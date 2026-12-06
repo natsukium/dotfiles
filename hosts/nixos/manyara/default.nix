@@ -1,6 +1,7 @@
 {
   inputs,
   config,
+  lib,
   pkgs,
   ...
 }:
@@ -105,6 +106,86 @@
   services.simple-wol-manager = {
     enable = true;
     host = "0.0.0.0";
+  };
+
+  services.paperless = {
+    enable = true;
+    database.createLocally = true;
+    passwordFile = config.sops.secrets."paperless/admin-password".path;
+    settings = {
+      # services.paperless.domain would hard-code an https URL, but the home
+      # vhosts are plain http behind Caddy.
+      PAPERLESS_URL = "http://paperless.home.natsukium.com";
+      PAPERLESS_OCR_LANGUAGE = "jpn+eng";
+    };
+    # Deriving the list from PAPERLESS_OCR_LANGUAGE would rebuild tesseract,
+    # ocrmypdf and paperless-ngx locally instead of fetching them from the cache.
+    tesseractLanguages = null;
+    # The export holds the originals and a manifest of the database, which is
+    # all document_importer needs to rebuild the instance.
+    exporter.enable = true;
+  };
+
+  my.services.restic.backups.paperless.paths = [ config.services.paperless.exporter.directory ];
+
+  services.caddy.virtualHosts."http://paperless.home.natsukium.com".extraConfig = ''
+    reverse_proxy localhost:${toString config.services.paperless.port}
+  '';
+
+  sops.secrets."paperless/admin-password" = {
+    sopsFile = ./paperless.yaml;
+    owner = config.services.paperless.user;
+  };
+
+  # Tesseract misreads much of a photographed Japanese document, so
+  # paperless-gpt re-OCRs it with a vision model. manyara has no GPU; the model
+  # runs on kilimanjaro's ollama over the tailnet, and OCR waits while that
+  # desktop is off.
+  services.paperless-gpt = {
+    enable = true;
+    port = 28982;
+    settings = {
+      PAPERLESS_BASE_URL = "http://127.0.0.1:${toString config.services.paperless.port}";
+      PAPERLESS_PUBLIC_URL = config.services.paperless.settings.PAPERLESS_URL;
+      # The work host's 31B does not fit in the RTX 3080's 12 GB and generates
+      # about 5 tokens a second. 12B stays on the GPU at about 75, so a page
+      # takes seconds instead of minutes.
+      LLM_PROVIDER = "ollama";
+      LLM_MODEL = "gemma4:12b";
+      VISION_LLM_PROVIDER = "ollama";
+      VISION_LLM_MODEL = "gemma4:12b";
+      OLLAMA_HOST = "http://kilimanjaro.tail4108.ts.net:11434";
+      OCR_PROVIDER = "llm";
+      OCR_SKIP_DIGITAL_PAGES = "true";
+      LLM_LANGUAGE = "Japanese";
+    };
+    # The default prompt asks to preserve the layout, which made the model pad
+    # lines with spaces on the work host.
+    prompts."ocr_prompt.tmpl" = ./paperless-gpt-ocr-prompt.tmpl;
+  };
+
+  # A token issued from the declared admin account keeps the Paperless
+  # credential out of sops; drf_create_token returns the existing token on
+  # every later start.
+  systemd.services.paperless-gpt = {
+    wants = [ "paperless-web.service" ];
+    after = [ "paperless-web.service" ];
+    serviceConfig = {
+      RuntimeDirectory = "paperless-gpt";
+      ExecStartPre = [
+        "+${pkgs.writeShellScript "paperless-gpt-token" ''
+          set -euo pipefail
+          token=$(${lib.getExe config.services.paperless.manage} drf_create_token admin \
+            | ${lib.getExe pkgs.gnused} -n 's/^Generated token \([0-9a-f]*\) for user .*/\1/p')
+          [[ -n $token ]]
+          umask 077
+          printf 'PAPERLESS_API_TOKEN=%s\n' "$token" > /run/paperless-gpt/token.env
+        ''}"
+      ];
+      # systemd reads the file before each command, so it must be allowed to
+      # be missing for the ExecStartPre lines that run before it is written.
+      EnvironmentFile = [ "-/run/paperless-gpt/token.env" ];
+    };
   };
 
   services.syncthing = {
