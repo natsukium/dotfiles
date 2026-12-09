@@ -87,7 +87,11 @@
         GITHUB_COM_TOKEN = config.sops.secrets.renovate-github-com-token.path;
       };
 
-      runtimePackages = with pkgs; [ cargo ];
+      runtimePackages = with pkgs; [
+        cargo
+        nodejs
+        pnpm
+      ];
 
       settings = {
         platform = "forgejo";
@@ -96,6 +100,7 @@
           "felis-terminal/felis"
           "felis-terminal/conpty-bin-vendored"
           "felis-terminal/pouncer"
+          "natsukium/in-situ-translator"
         ];
         onboarding = false;
         configFileNames = [ ".forgejo/renovate.json5" ];
