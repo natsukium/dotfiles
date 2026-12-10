@@ -3895,7 +3895,15 @@ $optical | ForEach-Object {
     $letter--
 }
 
-$state = Get-Volume | Where-Object FileSystemLabel -eq "state" | Select-Object -First 1
+# Logon can beat the volume's mount, and a state disk not seen yet must not be
+# taken for a blank one.
+$deadline = (Get-Date).AddMinutes(2)
+do {
+    $state = Get-Volume | Where-Object FileSystemLabel -eq "state" | Select-Object -First 1
+    if ($state) { break }
+    Start-Sleep -Seconds 2
+} while ((Get-Date) -lt $deadline)
+
 if (-not $state) {
     # Picking the disk by "not the one holding C:" rather than by RAW, because
     # a half-finished attempt leaves the disk initialized but empty, and a RAW
@@ -3909,12 +3917,17 @@ if (-not $state) {
     }
     $disk = $candidates[0]
 
+    # A data partition without the label is a state disk that failed to mount,
+    # and formatting it would erase the runner's registration and toolchain.
+    $data = @(Get-Partition -DiskNumber $disk.Number -ErrorAction SilentlyContinue |
+        Where-Object Type -ne "Reserved")
+    if ($data.Count -gt 0) {
+        throw "disk $($disk.Number) has $($data.Count) partition(s) but no volume labelled state; refusing to format it"
+    }
+
     if ($disk.PartitionStyle -eq "RAW") {
         Initialize-Disk -Number $disk.Number -PartitionStyle GPT | Out-Null
     }
-    Get-Partition -DiskNumber $disk.Number -ErrorAction SilentlyContinue |
-        Where-Object Type -ne "Reserved" |
-        Remove-Partition -Confirm:$false
     New-Partition -DiskNumber $disk.Number -DriveLetter D -UseMaximumSize |
         Format-Volume -FileSystem NTFS -NewFileSystemLabel state -Confirm:$false |
         Out-Null

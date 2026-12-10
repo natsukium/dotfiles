@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"POT-Creation-Date: 2026-12-06 00:22+0900\n"
+"POT-Creation-Date: 2026-12-10 16:17+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -419,8 +419,8 @@ msgstr ""
 #. type: heading ***
 #: configuration.org:73 modules/features/editor/emacs/init.org:702
 #: modules/configuration.org:80 modules/configuration.org:466
-#: modules/configuration.org:779 modules/configuration.org:4248
-#: modules/configuration.org:6726
+#: modules/configuration.org:779 modules/configuration.org:4261
+#: modules/configuration.org:6739
 #, no-wrap
 msgid "Configuration"
 msgstr ""
@@ -3796,7 +3796,7 @@ msgid ""
 msgstr ""
 
 #. type: heading *
-#: configuration.org:2060 .github/README.org:328 modules/configuration.org:6013
+#: configuration.org:2060 .github/README.org:328 modules/configuration.org:6026
 #, no-wrap
 msgid "Translation"
 msgstr ""
@@ -4106,7 +4106,7 @@ msgid "(setq my/nix-exec-path exec-path)"
 msgstr ""
 
 #. type: heading *
-#: modules/features/editor/emacs/init.org:93 modules/configuration.org:6683
+#: modules/features/editor/emacs/init.org:93 modules/configuration.org:6696
 #, no-wrap
 msgid "Darwin"
 msgstr ""
@@ -7596,7 +7596,7 @@ msgstr ""
 #. type: heading ***
 #: modules/configuration.org:64 modules/configuration.org:366
 #: modules/configuration.org:738 modules/configuration.org:3268
-#: modules/configuration.org:4618 modules/configuration.org:6713
+#: modules/configuration.org:4631 modules/configuration.org:6726
 #, no-wrap
 msgid "Options"
 msgstr ""
@@ -11176,7 +11176,7 @@ msgid "github.user = \"natsukium\";"
 msgstr ""
 
 #. type: heading *
-#: modules/configuration.org:2092 modules/configuration.org:5570
+#: modules/configuration.org:2092 modules/configuration.org:5583
 #, no-wrap
 msgid "Editor"
 msgstr ""
@@ -13510,7 +13510,7 @@ msgid ""
 msgstr ""
 
 #. type: heading ****
-#: modules/configuration.org:3337 modules/configuration.org:4658
+#: modules/configuration.org:3337 modules/configuration.org:4671
 #, no-wrap
 msgid "Disks"
 msgstr ""
@@ -13634,7 +13634,7 @@ msgid ""
 msgstr ""
 
 #. type: heading ****
-#: modules/configuration.org:3404 modules/configuration.org:4712
+#: modules/configuration.org:3404 modules/configuration.org:4725
 #, no-wrap
 msgid "The domain"
 msgstr ""
@@ -13696,7 +13696,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:3452 modules/configuration.org:4748
+#: modules/configuration.org:3452 modules/configuration.org:4761
 #, no-wrap
 msgid ""
 "devices = template.devices // {\n"
@@ -13721,7 +13721,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:3471 modules/configuration.org:4756
+#: modules/configuration.org:3471 modules/configuration.org:4769
 #, no-wrap
 msgid ""
 "channel = template.devices.channel ++ [\n"
@@ -13827,7 +13827,7 @@ msgid ""
 msgstr ""
 
 #. type: heading ****
-#: modules/configuration.org:3561 modules/configuration.org:4853
+#: modules/configuration.org:3561 modules/configuration.org:4866
 #, no-wrap
 msgid "Images"
 msgstr ""
@@ -13945,14 +13945,14 @@ msgstr ""
 
 #. type: paragraph in src
 #: modules/configuration.org:3639 modules/configuration.org:3883
-#: modules/configuration.org:3960 modules/configuration.org:4966
+#: modules/configuration.org:3973 modules/configuration.org:4979
 #, no-wrap
 msgid "$ErrorActionPreference = \"Stop\""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:3641 modules/configuration.org:3962
-#: modules/configuration.org:4968
+#: modules/configuration.org:3641 modules/configuration.org:3975
+#: modules/configuration.org:4981
 #, no-wrap
 msgid ""
 "function Step($message) {\n"
@@ -13961,7 +13961,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:3648 modules/configuration.org:4975
+#: modules/configuration.org:3648 modules/configuration.org:4988
 #, no-wrap
 msgid ""
 "function Invoke-Native($exe, [string[]]$arguments) {\n"
@@ -14323,8 +14323,8 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:3863 modules/configuration.org:4001
-#: modules/configuration.org:5027
+#: modules/configuration.org:3863 modules/configuration.org:4014
+#: modules/configuration.org:5040
 #, no-wrap
 msgid "Step \"Done\""
 msgstr ""
@@ -14375,11 +14375,22 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:3898
+#: modules/configuration.org:3900
 #, no-wrap
 msgid ""
-"$state = Get-Volume | Where-Object FileSystemLabel -eq \"state\" | "
+"$deadline = (Get-Date).AddMinutes(2)\n"
+"do {\n"
+"    $state = Get-Volume | Where-Object FileSystemLabel -eq \"state\" | "
 "Select-Object -First 1\n"
+"    if ($state) { break }\n"
+"    Start-Sleep -Seconds 2\n"
+"} while ((Get-Date) -lt $deadline)"
+msgstr ""
+
+#. type: paragraph in src
+#: modules/configuration.org:3907
+#, no-wrap
+msgid ""
 "if (-not $state) {\n"
 "    $systemDisk = (Get-Partition -DriveLetter C).DiskNumber\n"
 "    $candidates = @(Get-Disk | Where-Object { $_.Number -ne $systemDisk -and "
@@ -14392,16 +14403,26 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:3912
+#: modules/configuration.org:3922
+#, no-wrap
+msgid ""
+"$data = @(Get-Partition -DiskNumber $disk.Number -ErrorAction "
+"SilentlyContinue |\n"
+"    Where-Object Type -ne \"Reserved\")\n"
+"if ($data.Count -gt 0) {\n"
+"    throw \"disk $($disk.Number) has $($data.Count) partition(s) but no "
+"volume labelled state; refusing to format it\"\n"
+"}"
+msgstr ""
+
+#. type: paragraph in src
+#: modules/configuration.org:3928
 #, no-wrap
 msgid ""
 "    if ($disk.PartitionStyle -eq \"RAW\") {\n"
 "        Initialize-Disk -Number $disk.Number -PartitionStyle GPT | "
 "Out-Null\n"
 "    }\n"
-"    Get-Partition -DiskNumber $disk.Number -ErrorAction SilentlyContinue |\n"
-"        Where-Object Type -ne \"Reserved\" |\n"
-"        Remove-Partition -Confirm:$false\n"
 "    New-Partition -DiskNumber $disk.Number -DriveLetter D -UseMaximumSize "
 "|\n"
 "        Format-Volume -FileSystem NTFS -NewFileSystemLabel state "
@@ -14414,7 +14435,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:3929
+#: modules/configuration.org:3942
 #, no-wrap
 msgid ""
 "if (-not (Test-Path \"D:\\\")) {\n"
@@ -14424,7 +14445,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:3933
+#: modules/configuration.org:3946
 #, no-wrap
 msgid ""
 "if (-not $StateOnly -and (Test-Path \"D:\\bootstrap.ps1\")) {\n"
@@ -14433,13 +14454,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:3938
+#: modules/configuration.org:3951
 #, no-wrap
 msgid "Shared directories"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:3940
+#: modules/configuration.org:3953
 msgid ""
 "=share.ps1= installs WinFsp and configures the =VirtioFsSvc= service to "
 "mount host directories shared via virtiofs at a designated drive "
@@ -14448,7 +14469,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:3946
+#: modules/configuration.org:3959
 #, no-wrap
 msgid ""
 "<#\n"
@@ -14456,7 +14477,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:3949
+#: modules/configuration.org:3962
 #, no-wrap
 msgid ""
 "Run once from the payload disc:\n"
@@ -14464,7 +14485,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:3952
+#: modules/configuration.org:3965
 #, no-wrap
 msgid ""
 "    Not part of provision.ps1, because the golden image is shared with a "
@@ -14478,7 +14499,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:3968
+#: modules/configuration.org:3981
 #, no-wrap
 msgid ""
 "if (-not (Test-Path \"${env:ProgramFiles(x86)}\\WinFsp\\bin\")) {\n"
@@ -14500,7 +14521,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:3981
+#: modules/configuration.org:3994
 #, no-wrap
 msgid ""
 "$service = Get-Service VirtioFsSvc -ErrorAction SilentlyContinue\n"
@@ -14511,7 +14532,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:3986
+#: modules/configuration.org:3999
 #, no-wrap
 msgid ""
 "Step \"Pinning the share to $MountPoint\"\n"
@@ -14525,7 +14546,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:3998
+#: modules/configuration.org:4011
 #, no-wrap
 msgid ""
 "Set-Service -Name VirtioFsSvc -StartupType Automatic\n"
@@ -14533,20 +14554,20 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:4004
+#: modules/configuration.org:4017
 #, no-wrap
 msgid "Installing Windows"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4006
+#: modules/configuration.org:4019
 msgid ""
 "To install the golden image, set =installerIso= to an official Windows "
 "installation ISO, enable =installer = true=, and boot the guest."
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4010
+#: modules/configuration.org:4023
 #, no-wrap
 msgid ""
 "sudo nixos-rebuild switch --flake .\n"
@@ -14555,7 +14576,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4015
+#: modules/configuration.org:4028
 msgid ""
 "Send a key press to satisfy the initial CD-ROM boot prompt. Setup will "
 "automatically format the disk according to the answer file and execute "
@@ -14564,7 +14585,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4021
+#: modules/configuration.org:4034
 #, no-wrap
 msgid ""
 "virsh -c qemu:///system send-key windows --holdtime 150 KEY_SPACE\n"
@@ -14572,7 +14593,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4025
+#: modules/configuration.org:4038
 msgid ""
 "Once installation finishes, disable =installer= and rebuild. The domain will "
 "then boot from its overlay disk. Future updates to the golden image can be "
@@ -14580,19 +14601,19 @@ msgid ""
 msgstr ""
 
 #. type: heading *
-#: modules/configuration.org:4029
+#: modules/configuration.org:4042
 #, no-wrap
 msgid "Continuous Integration"
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:4031
+#: modules/configuration.org:4044
 #, no-wrap
 msgid "Forgejo Actions Runner"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4033
+#: modules/configuration.org:4046
 msgid ""
 "My Forgejo instance dispatches Actions jobs to registered runners. Linux "
 "hosts use nixpkgs' =services.forgejo-runner=; macOS has no such module, so I "
@@ -14601,7 +14622,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4038
+#: modules/configuration.org:4051
 msgid ""
 "I split this into three modules. The nix-darwin mechanism is neutral, so I "
 "publish it as =flake.darwinModules.forgejo-runner= via "
@@ -14614,7 +14635,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4052
+#: modules/configuration.org:4065
 #, no-wrap
 msgid ""
 "{ ... }:\n"
@@ -14623,7 +14644,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4056
+#: modules/configuration.org:4069
 #, no-wrap
 msgid ""
 "  <<forgejo-runner-wrappers>>\n"
@@ -14633,7 +14654,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4061
+#: modules/configuration.org:4074
 #, no-wrap
 msgid ""
 "  flake.modules.darwin.forgejo-runner = darwinWrapper;\n"
@@ -14642,13 +14663,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:4066
+#: modules/configuration.org:4079
 #, no-wrap
 msgid "nix-darwin module"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4068
+#: modules/configuration.org:4081
 msgid ""
 "This module carries nothing personal — just =services.forgejo-runner=, "
 "mirroring the instance schema nixpkgs' =services.gitea-actions-runner= used "
@@ -14659,7 +14680,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4075
+#: modules/configuration.org:4088
 msgid ""
 "The job runs as =ProcessType = \"Standard\"=, not =Background=. A background "
 "job and every child it spawns stay on the efficiency cores with throttled "
@@ -14668,7 +14689,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4086
+#: modules/configuration.org:4099
 #, no-wrap
 msgid ""
 "{\n"
@@ -14683,13 +14704,13 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4096
+#: modules/configuration.org:4109
 #, no-wrap
 msgid "<<forgejo-runner-instance-submodule>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4098
+#: modules/configuration.org:4111
 #, no-wrap
 msgid ""
 "  enabledInstances = lib.filterAttrs (_: i: i.enable) cfg.instances;\n"
@@ -14699,7 +14720,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4103
+#: modules/configuration.org:4116
 #, no-wrap
 msgid ""
 "  <<forgejo-runner-darwin-config>>\n"
@@ -14707,13 +14728,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ****
-#: modules/configuration.org:4107
+#: modules/configuration.org:4120
 #, no-wrap
 msgid "Instance options"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4109
+#: modules/configuration.org:4122
 msgid ""
 "An instance carries its registration details and the tools its jobs need on "
 "=PATH=. Exactly one of =token= or =tokenFile= supplies the token, matching "
@@ -14722,13 +14743,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:4114
+#: modules/configuration.org:4127
 #, no-wrap
 msgid "forgejo-runner-instance-submodule"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4116
+#: modules/configuration.org:4129
 #, no-wrap
 msgid ""
 "instanceModule =\n"
@@ -14739,7 +14760,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4122
+#: modules/configuration.org:4135
 #, no-wrap
 msgid ""
 "name = lib.mkOption {\n"
@@ -14751,7 +14772,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4129
+#: modules/configuration.org:4142
 #, no-wrap
 msgid ""
 "url = lib.mkOption {\n"
@@ -14763,7 +14784,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4135
+#: modules/configuration.org:4148
 #, no-wrap
 msgid ""
 "token = lib.mkOption {\n"
@@ -14778,7 +14799,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4145
+#: modules/configuration.org:4158
 #, no-wrap
 msgid ""
 "tokenFile = lib.mkOption {\n"
@@ -14797,7 +14818,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4157
+#: modules/configuration.org:4170
 #, no-wrap
 msgid ""
 "labels = lib.mkOption {\n"
@@ -14808,7 +14829,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4163
+#: modules/configuration.org:4176
 #, no-wrap
 msgid ""
 "settings = lib.mkOption {\n"
@@ -14822,7 +14843,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4172
+#: modules/configuration.org:4185
 #, no-wrap
 msgid ""
 "hostPackages = lib.mkOption {\n"
@@ -14848,7 +14869,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4193
+#: modules/configuration.org:4206
 #, no-wrap
 msgid ""
 "    stateDir = lib.mkOption {\n"
@@ -14864,13 +14885,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ****
-#: modules/configuration.org:4203
+#: modules/configuration.org:4216
 #, no-wrap
 msgid "Module options"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4205
+#: modules/configuration.org:4218
 msgid ""
 "The daemons run as a dedicated unprivileged user, not root: a root daemon is "
 "a trusted-user client of the nix daemon, whose post-build-hook push path the "
@@ -14880,13 +14901,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:4211
+#: modules/configuration.org:4224
 #, no-wrap
 msgid "forgejo-runner-darwin-options"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4213
+#: modules/configuration.org:4226
 #, no-wrap
 msgid ""
 "options.services.forgejo-runner = {\n"
@@ -14894,7 +14915,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4216
+#: modules/configuration.org:4229
 #, no-wrap
 msgid ""
 "user = lib.mkOption {\n"
@@ -14906,7 +14927,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4222
+#: modules/configuration.org:4235
 #, no-wrap
 msgid ""
 "group = lib.mkOption {\n"
@@ -14917,7 +14938,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4228
+#: modules/configuration.org:4241
 #, no-wrap
 msgid ""
 "uid = lib.mkOption {\n"
@@ -14929,7 +14950,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4234
+#: modules/configuration.org:4247
 #, no-wrap
 msgid ""
 "gid = lib.mkOption {\n"
@@ -14940,7 +14961,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4240
+#: modules/configuration.org:4253
 #, no-wrap
 msgid ""
 "  instances = lib.mkOption {\n"
@@ -14953,13 +14974,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:4250
+#: modules/configuration.org:4263
 #, no-wrap
 msgid "forgejo-runner-darwin-config"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4252
+#: modules/configuration.org:4265
 #, no-wrap
 msgid ""
 "config = lib.mkIf (enabledInstances != { }) {\n"
@@ -14971,19 +14992,19 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4258
+#: modules/configuration.org:4271
 #, no-wrap
 msgid "<<forgejo-runner-daemons>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4260
+#: modules/configuration.org:4273
 #, no-wrap
 msgid "<<forgejo-runner-user>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4262
+#: modules/configuration.org:4275
 #, no-wrap
 msgid ""
 "  <<forgejo-runner-ownership>>\n"
@@ -14991,13 +15012,13 @@ msgid ""
 msgstr ""
 
 #. type: heading *****
-#: modules/configuration.org:4266
+#: modules/configuration.org:4279
 #, no-wrap
 msgid "Launchd daemons"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4268
+#: modules/configuration.org:4281
 msgid ""
 "One launchd job per enabled instance. launchd has no =EnvironmentFile=, so a "
 "=tokenFile= instance sources it in-script while an inline =token= rides on "
@@ -15007,7 +15028,7 @@ msgid ""
 msgstr ""
 
 #. type: plain list -
-#: modules/configuration.org:4277
+#: modules/configuration.org:4290
 #, no-wrap
 msgid ""
 "=WorkingDirectory= cannot be the state directory: launchd chdir()s into it\n"
@@ -15017,7 +15038,7 @@ msgid ""
 msgstr ""
 
 #. type: plain list -
-#: modules/configuration.org:4281
+#: modules/configuration.org:4294
 #, no-wrap
 msgid ""
 "The logs live in the user-owned state directory, not =/var/log=: launchd\n"
@@ -15027,13 +15048,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:4282
+#: modules/configuration.org:4295
 #, no-wrap
 msgid "forgejo-runner-daemons"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4284
+#: modules/configuration.org:4297
 #, no-wrap
 msgid ""
 "launchd.daemons = lib.mapAttrs' (\n"
@@ -15059,7 +15080,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4302
+#: modules/configuration.org:4315
 #, no-wrap
 msgid ""
 "if [ ! -f .runner ] || [ \"$(cat .registration-state 2>/dev/null)\" != "
@@ -15077,7 +15098,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4314
+#: modules/configuration.org:4327
 #, no-wrap
 msgid ""
 "      exec ${lib.getExe cfg.package} daemon --config ${configFile}\n"
@@ -15104,20 +15125,20 @@ msgid ""
 msgstr ""
 
 #. type: heading *****
-#: modules/configuration.org:4336
+#: modules/configuration.org:4349
 #, no-wrap
 msgid "Runner user"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4338
+#: modules/configuration.org:4351
 msgid ""
 "nix-darwin only manages accounts listed in =users.knownUsers= / "
 "=users.knownGroups=, so I add the entries."
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4341
+#: modules/configuration.org:4354
 msgid ""
 "I leave =createHome= off: it runs =createhomedir=, which resolves the =/var= "
 "firmlink and records the home as =/private/var/…=, then nix-darwin "
@@ -15127,13 +15148,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:4347
+#: modules/configuration.org:4360
 #, no-wrap
 msgid "forgejo-runner-user"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4349
+#: modules/configuration.org:4362
 #, no-wrap
 msgid ""
 "users.users.${cfg.user} = {\n"
@@ -15148,13 +15169,13 @@ msgid ""
 msgstr ""
 
 #. type: heading *****
-#: modules/configuration.org:4360
+#: modules/configuration.org:4373
 #, no-wrap
 msgid "State ownership"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4362
+#: modules/configuration.org:4375
 msgid ""
 "Each state directory must exist and belong to the runner user before its "
 "daemon starts. With =createHome= off nothing else creates it, so activation "
@@ -15162,13 +15183,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:4366
+#: modules/configuration.org:4379
 #, no-wrap
 msgid "forgejo-runner-ownership"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4368
+#: modules/configuration.org:4381
 #, no-wrap
 msgid ""
 "system.activationScripts.launchd.text = lib.mkBefore (\n"
@@ -15181,13 +15202,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:4376
+#: modules/configuration.org:4389
 #, no-wrap
 msgid "Opinionated wrappers"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4378
+#: modules/configuration.org:4391
 msgid ""
 "The two platforms drive different modules under the same "
 "=services.forgejo-runner= name. My =my.services.forgejo-runner= options give "
@@ -15198,7 +15219,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4385
+#: modules/configuration.org:4398
 msgid ""
 "The NixOS module no longer registers. It takes the =uuid= and runner token "
 "of an existing registration, so the NixOS wrapper adds =uuid= and "
@@ -15213,7 +15234,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4395
+#: modules/configuration.org:4408
 msgid ""
 "systemd's =DynamicUser= makes =/var/lib/forgejo-runner= a symlink to "
 "=/var/lib/private/forgejo-runner=. =actions/checkout= configures git "
@@ -15224,7 +15245,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4402
+#: modules/configuration.org:4415
 msgid ""
 "=DynamicUser= also implies =PrivateTmp=disconnected=, which gives the "
 "service a fresh tmpfs for =/tmp= and =/var/tmp= capped at a tenth of "
@@ -15237,13 +15258,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:4411
+#: modules/configuration.org:4424
 #, no-wrap
 msgid "forgejo-runner-wrapper-shared"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4413
+#: modules/configuration.org:4426
 #, no-wrap
 msgid ""
 "wrapperOptions =\n"
@@ -15254,7 +15275,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4419
+#: modules/configuration.org:4432
 #, no-wrap
 msgid ""
 "url = lib.mkOption {\n"
@@ -15265,7 +15286,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4425
+#: modules/configuration.org:4438
 #, no-wrap
 msgid ""
 "tokenFile = lib.mkOption {\n"
@@ -15280,7 +15301,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4434
+#: modules/configuration.org:4447
 #, no-wrap
 msgid ""
 "    labels = lib.mkOption {\n"
@@ -15293,7 +15314,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4441
+#: modules/configuration.org:4454
 #, no-wrap
 msgid ""
 "mkInstance = config: hostPackages: {\n"
@@ -15307,13 +15328,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:4451
+#: modules/configuration.org:4464
 #, no-wrap
 msgid "forgejo-runner-wrappers"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4453
+#: modules/configuration.org:4466
 #, no-wrap
 msgid ""
 "darwinWrapper =\n"
@@ -15332,7 +15353,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4467
+#: modules/configuration.org:4480
 #, no-wrap
 msgid ""
 "config = lib.mkIf config.my.services.forgejo-runner.enable {\n"
@@ -15342,7 +15363,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4472
+#: modules/configuration.org:4485
 #, no-wrap
 msgid ""
 "    services.forgejo-runner.instances.default = mkInstance config (\n"
@@ -15362,7 +15383,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4487
+#: modules/configuration.org:4500
 #, no-wrap
 msgid ""
 "nixosWrapper =\n"
@@ -15381,7 +15402,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4501
+#: modules/configuration.org:4514
 #, no-wrap
 msgid ""
 "options.my.services.forgejo-runner = {\n"
@@ -15392,7 +15413,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4507
+#: modules/configuration.org:4520
 #, no-wrap
 msgid ""
 "  runnerTokenFile = lib.mkOption {\n"
@@ -15404,7 +15425,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4513
+#: modules/configuration.org:4526
 #, no-wrap
 msgid ""
 "config = lib.mkIf cfg.enable {\n"
@@ -15415,7 +15436,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4519
+#: modules/configuration.org:4532
 #, no-wrap
 msgid ""
 "services.forgejo-runner = {\n"
@@ -15447,13 +15468,13 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4545
+#: modules/configuration.org:4558
 #, no-wrap
 msgid "systemd.services.forgejo-runner-default.serviceConfig.PrivateTmp = true;"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4547
+#: modules/configuration.org:4560
 #, no-wrap
 msgid ""
 "    virtualisation.docker.enable = true;\n"
@@ -15462,20 +15483,20 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:4552
+#: modules/configuration.org:4565
 #, no-wrap
 msgid "Windows guest"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4554
+#: modules/configuration.org:4567
 msgid ""
 "Declares a Forgejo Actions runner hosted on a Windows guest, reusing the "
 "golden image from [[*Windows][the Windows VM module]]."
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4557
+#: modules/configuration.org:4570
 msgid ""
 "The guest boots from an ephemeral overlay recreated on each VM start via a "
 "libvirt hook. A persistent secondary disk (D:) preserves the runner "
@@ -15483,7 +15504,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4567
+#: modules/configuration.org:4580
 #, no-wrap
 msgid ""
 "{ inputs, ... }:\n"
@@ -15503,19 +15524,19 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4582
+#: modules/configuration.org:4595
 #, no-wrap
 msgid "<<forgejo-windows-disks>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4584
+#: modules/configuration.org:4597
 #, no-wrap
 msgid "<<forgejo-windows-payload>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4586
+#: modules/configuration.org:4599
 #, no-wrap
 msgid ""
 "  <<forgejo-windows-domain>>\n"
@@ -15527,7 +15548,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4593
+#: modules/configuration.org:4606
 #, no-wrap
 msgid ""
 "config = lib.mkIf cfg.enable {\n"
@@ -15535,7 +15556,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4598
+#: modules/configuration.org:4611
 #, no-wrap
 msgid ""
 "my.virtualisation.libvirt.dhcpHosts = [\n"
@@ -15548,25 +15569,25 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4606
+#: modules/configuration.org:4619
 #, no-wrap
 msgid "<<forgejo-windows-libvirt>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4608
+#: modules/configuration.org:4621
 #, no-wrap
 msgid "<<forgejo-windows-images>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4610
+#: modules/configuration.org:4623
 #, no-wrap
 msgid "<<forgejo-windows-seed>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4612
+#: modules/configuration.org:4625
 #, no-wrap
 msgid ""
 "        <<forgejo-windows-reset>>\n"
@@ -15576,7 +15597,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4620
+#: modules/configuration.org:4633
 msgid ""
 "Runner identity and token settings are inherited from the parent Forgejo "
 "runner configuration. Resource allocations default to half of host threads "
@@ -15584,13 +15605,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:4624
+#: modules/configuration.org:4637
 #, no-wrap
 msgid "forgejo-windows-options"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4626
+#: modules/configuration.org:4639
 #, no-wrap
 msgid ""
 "enable = lib.mkEnableOption \"a Windows guest registered as a Forgejo "
@@ -15598,7 +15619,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4628
+#: modules/configuration.org:4641
 #, no-wrap
 msgid ""
 "name = lib.mkOption {\n"
@@ -15611,7 +15632,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4635
+#: modules/configuration.org:4648
 #, no-wrap
 msgid ""
 "labels = lib.mkOption {\n"
@@ -15627,7 +15648,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4645
+#: modules/configuration.org:4658
 #, no-wrap
 msgid ""
 "vcpu = lib.mkOption {\n"
@@ -15638,7 +15659,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4651
+#: modules/configuration.org:4664
 #, no-wrap
 msgid ""
 "memory = lib.mkOption {\n"
@@ -15649,7 +15670,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4660
+#: modules/configuration.org:4673
 msgid ""
 "Configures guest disk paths and MAC address. The state disk persists the "
 "runner registration and toolchain caches across resets. NVRAM variables are "
@@ -15657,13 +15678,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:4664
+#: modules/configuration.org:4677
 #, no-wrap
 msgid "forgejo-windows-disks"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4666
+#: modules/configuration.org:4679
 #, no-wrap
 msgid ""
 "baseImage = windows.baseImage;\n"
@@ -15674,19 +15695,19 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4672
+#: modules/configuration.org:4685
 #, no-wrap
 msgid "guestMac = \"52:54:00:c9:a0:e5\";"
 msgstr ""
 
 #. type: heading ****
-#: modules/configuration.org:4675
+#: modules/configuration.org:4688
 #, no-wrap
 msgid "The runner disc"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4677
+#: modules/configuration.org:4690
 msgid ""
 "Builds an ISO containing the Windows runner binary and setup scripts. The "
 "runner is cross-compiled with Go rather than =pkgsCross.mingwW64=, whose "
@@ -15694,20 +15715,20 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4681
+#: modules/configuration.org:4694
 msgid ""
 "Copying the binary to =D:\\runner= on each boot ensures that updates pinned "
 "in the flake take effect even though D: survives VM resets."
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:4684
+#: modules/configuration.org:4697
 #, no-wrap
 msgid "forgejo-windows-payload"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4686
+#: modules/configuration.org:4699
 #, no-wrap
 msgid ""
 "forgejoRunnerExe = pkgs.forgejo-runner.overrideAttrs (old: {\n"
@@ -15723,7 +15744,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4697
+#: modules/configuration.org:4710
 #, no-wrap
 msgid ""
 "registerScript = pkgs.replaceVars ./register.ps1 {\n"
@@ -15734,7 +15755,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4703
+#: modules/configuration.org:4716
 #, no-wrap
 msgid ""
 "runnerIso = pkgs.runCommand \"windows-ci-runner.iso\" { nativeBuildInputs = "
@@ -15749,20 +15770,20 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4714
+#: modules/configuration.org:4727
 msgid ""
 "Extends the Windows NixVirt template with the runner, payload, and seed "
 "ISOs, plus the persistent state disk."
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:4717
+#: modules/configuration.org:4730
 #, no-wrap
 msgid "forgejo-windows-domain"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4719
+#: modules/configuration.org:4732
 #, no-wrap
 msgid ""
 "template = nixvirt.domain.templates.windows {\n"
@@ -15786,7 +15807,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4740
+#: modules/configuration.org:4753
 #, no-wrap
 msgid ""
 "domain = template // {\n"
@@ -15796,7 +15817,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4766
+#: modules/configuration.org:4779
 #, no-wrap
 msgid ""
 "    disk = [\n"
@@ -15873,18 +15894,18 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4841
+#: modules/configuration.org:4854
 msgid "Started automatically on activation so the runner remains available."
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:4843
+#: modules/configuration.org:4856
 #, no-wrap
 msgid "forgejo-windows-libvirt"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4845
+#: modules/configuration.org:4858
 #, no-wrap
 msgid ""
 "virtualisation.libvirt.connections.\"qemu:///system\".domains = [\n"
@@ -15896,20 +15917,20 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4855
+#: modules/configuration.org:4868
 msgid ""
 "Creates the persistent state disk if missing and seeds NVRAM firmware "
 "variables from the base Windows guest."
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:4858
+#: modules/configuration.org:4871
 #, no-wrap
 msgid "forgejo-windows-images"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4860
+#: modules/configuration.org:4873
 #, no-wrap
 msgid ""
 "systemd.services.windows-ci-images = {\n"
@@ -15934,26 +15955,26 @@ msgid ""
 msgstr ""
 
 #. type: heading ****
-#: modules/configuration.org:4881
+#: modules/configuration.org:4894
 #, no-wrap
 msgid "Seed disc"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4883
+#: modules/configuration.org:4896
 msgid ""
 "Generates a root-only ISO containing the registration token on activation, "
 "keeping credentials out of the Nix store and guest command history."
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:4886
+#: modules/configuration.org:4899
 #, no-wrap
 msgid "forgejo-windows-seed"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4888
+#: modules/configuration.org:4901
 #, no-wrap
 msgid ""
 "systemd.services.windows-ci-seed = {\n"
@@ -15976,13 +15997,13 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4905
+#: modules/configuration.org:4918
 #, no-wrap
 msgid "sed -n 's/^TOKEN=//p' ${runner.tokenFile} > \"$dir/token.txt\""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4907
+#: modules/configuration.org:4920
 #, no-wrap
 msgid ""
 "    xorriso -as mkisofs -J -r -V WINCISEED -o ${seedIso}.new \"$dir\"\n"
@@ -15993,13 +16014,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ****
-#: modules/configuration.org:4914
+#: modules/configuration.org:4927
 #, no-wrap
 msgid "Reset"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4916
+#: modules/configuration.org:4929
 msgid ""
 "A libvirt QEMU hook recreates the system overlay before the VM starts, "
 "ensuring each run begins from a clean state. Guest-initiated reboots retain "
@@ -16007,13 +16028,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:4920
+#: modules/configuration.org:4933
 #, no-wrap
 msgid "forgejo-windows-reset"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4922
+#: modules/configuration.org:4935
 #, no-wrap
 msgid ""
 "virtualisation.libvirtd.hooks.qemu.windows-ci =\n"
@@ -16025,7 +16046,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4928
+#: modules/configuration.org:4941
 #, no-wrap
 msgid ""
 "  rm -f ${systemImage}\n"
@@ -16035,13 +16056,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ****
-#: modules/configuration.org:4933
+#: modules/configuration.org:4946
 #, no-wrap
 msgid "Registering the runner"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:4935
+#: modules/configuration.org:4948
 msgid ""
 "Initializes a new state disk by running =provision.ps1= to install "
 "toolchains, followed by =register.ps1= to register the runner using the "
@@ -16049,7 +16070,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4940
+#: modules/configuration.org:4953
 #, no-wrap
 msgid ""
 "$payload = (Get-Volume -FileSystemLabel WINVM).DriveLetter + \":\"\n"
@@ -16057,7 +16078,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4943
+#: modules/configuration.org:4956
 #, no-wrap
 msgid ""
 "$runner = (Get-Volume -FileSystemLabel WINRUN).DriveLetter + \":\"\n"
@@ -16065,7 +16086,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4949
+#: modules/configuration.org:4962
 #, no-wrap
 msgid ""
 "<#\n"
@@ -16073,7 +16094,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4952
+#: modules/configuration.org:4965
 #, no-wrap
 msgid ""
 "Run once from the runner disc:\n"
@@ -16081,7 +16102,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4955
+#: modules/configuration.org:4968
 #, no-wrap
 msgid ""
 "    Everything it writes goes to D:, which outlives the reset of C: on "
@@ -16097,13 +16118,13 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4986
+#: modules/configuration.org:4999
 #, no-wrap
 msgid "$runner = (Get-Volume -FileSystemLabel WINRUN).DriveLetter + \":\""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4988
+#: modules/configuration.org:5001
 #, no-wrap
 msgid ""
 "if (-not (Test-Path \"D:\\\")) {\n"
@@ -16113,7 +16134,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4992
+#: modules/configuration.org:5005
 #, no-wrap
 msgid ""
 "Step \"Installing the startup script\"\n"
@@ -16122,7 +16143,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:4996
+#: modules/configuration.org:5009
 #, no-wrap
 msgid ""
 "if (-not $RunnerToken) {\n"
@@ -16136,7 +16157,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5003
+#: modules/configuration.org:5016
 #, no-wrap
 msgid ""
 "if (Test-Path \"D:\\runner\\.runner\") {\n"
@@ -16165,14 +16186,14 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5030
+#: modules/configuration.org:5043
 msgid ""
 "Leaves =D:\\bootstrap.ps1=, which the logon task executes on each boot to "
 "run the runner daemon."
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5034
+#: modules/configuration.org:5047
 #, no-wrap
 msgid ""
 "<#\n"
@@ -16182,7 +16203,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5039
+#: modules/configuration.org:5052
 #, no-wrap
 msgid ""
 "$runner = (Get-Volume -FileSystemLabel WINRUN).DriveLetter + \":\"\n"
@@ -16192,7 +16213,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5045
+#: modules/configuration.org:5058
 #, no-wrap
 msgid ""
 "Set-Location \"D:\\runner\"\n"
@@ -16205,13 +16226,13 @@ msgid ""
 msgstr ""
 
 #. type: heading *
-#: modules/configuration.org:5056
+#: modules/configuration.org:5069
 #, no-wrap
 msgid "Devices"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5058
+#: modules/configuration.org:5071
 msgid ""
 "Peripherals that move between machines belong here, not in "
 "=hardware-configuration=, which describes a host's fixed internals. Each "
@@ -16221,19 +16242,19 @@ msgid ""
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:5064
+#: modules/configuration.org:5077
 #, no-wrap
 msgid "Audio"
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:5066
+#: modules/configuration.org:5079
 #, no-wrap
 msgid "AT2040 microphone"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5068
+#: modules/configuration.org:5081
 msgid ""
 "The AT2040 is a USB microphone that also exposes a headphone "
 "output. WirePlumber gives that output a higher default priority (1109) than "
@@ -16245,7 +16266,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5075
+#: modules/configuration.org:5088
 msgid ""
 "The rule matches on =alsa.card_name= rather than the serial-bearing "
 "=node.name=, so it survives re-plugging and would apply to a replacement "
@@ -16253,7 +16274,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5084
+#: modules/configuration.org:5097
 #, no-wrap
 msgid ""
 "{ ... }:\n"
@@ -16274,7 +16295,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5100
+#: modules/configuration.org:5113
 #, no-wrap
 msgid ""
 "      config = lib.mkIf cfg.audio.at2040.enable {\n"
@@ -16301,19 +16322,19 @@ msgid ""
 msgstr ""
 
 #. type: heading *
-#: modules/configuration.org:5122
+#: modules/configuration.org:5135
 #, no-wrap
 msgid "Authentication"
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:5124
+#: modules/configuration.org:5137
 #, no-wrap
 msgid "Ente Auth"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5126
+#: modules/configuration.org:5139
 msgid ""
 "[[https://ente.io/auth/][Ente Auth]] holds my TOTP secrets and syncs them "
 "with end-to-end encryption between Android and every machine here, so a lost "
@@ -16323,7 +16344,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5132
+#: modules/configuration.org:5145
 msgid ""
 "Before this I used Google Authenticator and then Microsoft Authenticator, "
 "out of inertia more than choice. Neither could hand its secrets to a new "
@@ -16332,7 +16353,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5136
+#: modules/configuration.org:5149
 msgid ""
 "A password manager would solve the sync problem too (Bitwarden sells TOTP on "
 "a paid plan, and a self-hosted Vaultwarden gives it away), but I keep the "
@@ -16342,7 +16363,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5142
+#: modules/configuration.org:5155
 msgid ""
 "nixpkgs builds =ente-auth= for Linux only. The app is written in Flutter, "
 "and the Flutter tooling in nixpkgs can only produce Linux desktop bundles; a "
@@ -16351,7 +16372,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5153
+#: modules/configuration.org:5166
 #, no-wrap
 msgid ""
 "{ ... }:\n"
@@ -16380,7 +16401,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5178
+#: modules/configuration.org:5191
 #, no-wrap
 msgid ""
 "      config = lib.mkIf cfg.enable {\n"
@@ -16391,13 +16412,13 @@ msgid ""
 msgstr ""
 
 #. type: heading *
-#: modules/configuration.org:5185
+#: modules/configuration.org:5198
 #, no-wrap
 msgid "Browser"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5187
+#: modules/configuration.org:5200
 msgid ""
 "Compared with Chromium, Firefox lets me declare far more of its "
 "configuration (search engines and extensions, to name two), and that plays "
@@ -16408,7 +16429,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5193
+#: modules/configuration.org:5206
 msgid ""
 "For about a year and a half that Firefox was [[https://zen-browser.app/][Zen "
 "Browser]], a fork with better UI/UX, though I always had some reservations "
@@ -16417,7 +16438,7 @@ msgid ""
 msgstr ""
 
 #. type: plain list 1.
-#: modules/configuration.org:5200
+#: modules/configuration.org:5213
 #, no-wrap
 msgid ""
 "Vertical tabs "
@@ -16427,7 +16448,7 @@ msgid ""
 msgstr ""
 
 #. type: plain list 2.
-#: modules/configuration.org:5202
+#: modules/configuration.org:5215
 #, no-wrap
 msgid ""
 "Configurable keyboard shortcuts "
@@ -16437,7 +16458,7 @@ msgid ""
 msgstr ""
 
 #. type: plain list 3.
-#: modules/configuration.org:5204
+#: modules/configuration.org:5217
 #, no-wrap
 msgid ""
 "Split view "
@@ -16447,12 +16468,12 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5205
+#: modules/configuration.org:5218
 msgid "What I liked about Zen beyond that turned out to need nothing more than CSS:"
 msgstr ""
 
 #. type: plain list 1.
-#: modules/configuration.org:5209
+#: modules/configuration.org:5222
 #, no-wrap
 msgid ""
 "[[https://docs.zen-browser.app/user-manual/compact-mode][Compact mode]]. A "
@@ -16461,7 +16482,7 @@ msgid ""
 msgstr ""
 
 #. type: plain list 2.
-#: modules/configuration.org:5214
+#: modules/configuration.org:5227
 #, no-wrap
 msgid ""
 "[[https://docs.zen-browser.app/user-manual/urlbar][Floating URL bar]]. Zen's "
@@ -16475,7 +16496,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5215
+#: modules/configuration.org:5228
 msgid ""
 "Neither needs a fork; a =userChrome.css= theme is enough. With "
 "[[https://github.com/reizumii/parfait][parfait]] I get everything I wanted "
@@ -16485,7 +16506,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5219
+#: modules/configuration.org:5232
 msgid ""
 "With the UI gap closed, what remains are my reservations: Zen's stability, "
 "its prospects as a project, and how well it is maintained in nixpkgs. So I "
@@ -16493,7 +16514,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5229
+#: modules/configuration.org:5242
 #, no-wrap
 msgid ""
 "{ ... }:\n"
@@ -16507,13 +16528,13 @@ msgid ""
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:5239
+#: modules/configuration.org:5252
 #, no-wrap
 msgid "Firefox"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5241
+#: modules/configuration.org:5254
 msgid ""
 "Stock Firefox is dressed in parfait, a chrome theme written entirely in "
 "=userChrome.css= (no extension, no =userChrome.js= loader), so it lives "
@@ -16521,7 +16542,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5246
+#: modules/configuration.org:5259
 msgid ""
 "On Linux, home-manager still defaults the profile directory to "
 "=~/.mozilla/firefox= for =home.stateVersion= below 26.05 and warns on every "
@@ -16529,13 +16550,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:5250
+#: modules/configuration.org:5263
 #, no-wrap
 msgid "firefox-module"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5252
+#: modules/configuration.org:5265
 #, no-wrap
 msgid ""
 "flake.modules.homeManager.firefox =\n"
@@ -16557,7 +16578,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5269
+#: modules/configuration.org:5282
 #, no-wrap
 msgid ""
 "config = lib.mkIf cfg.enable {\n"
@@ -16573,13 +16594,13 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5279
+#: modules/configuration.org:5292
 #, no-wrap
 msgid "<<firefox-containers>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5281
+#: modules/configuration.org:5294
 #, no-wrap
 msgid ""
 "    <<firefox-settings>>\n"
@@ -16588,7 +16609,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5285
+#: modules/configuration.org:5298
 #, no-wrap
 msgid ""
 "    <<firefox-parfait-tree>>\n"
@@ -16597,13 +16618,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:5290
+#: modules/configuration.org:5303
 #, no-wrap
 msgid "Settings"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5292
+#: modules/configuration.org:5305
 msgid ""
 "=extensions.autoDisableScopes= is 0 in both profiles: by default Firefox "
 "asks for confirmation of each extension the profile installs, so the first "
@@ -16611,12 +16632,12 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5296
+#: modules/configuration.org:5309
 msgid "I keep my passwords in Bitwarden, so I turn off =signon.rememberSignons=."
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5298
+#: modules/configuration.org:5311
 msgid ""
 "parfait's stylesheets rely on =-moz-pref()= queries, so its preferences must "
 "be present in Firefox's =user.js=; an unset preference falls back to "
@@ -16627,7 +16648,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5304
+#: modules/configuration.org:5317
 msgid ""
 "The source is fetched via =fetchTarball= rather than read from the =parfait= "
 "derivation: reading a derivation output during evaluation is an "
@@ -16639,7 +16660,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5311
+#: modules/configuration.org:5324
 msgid ""
 "Setting =sidebar.verticalTabs= and =sidebar.visibility = \"hide-sidebar\"= "
 "puts parfait into its floating layout: the navigation bar slides off screen "
@@ -16651,13 +16672,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:5318
+#: modules/configuration.org:5331
 #, no-wrap
 msgid "firefox-settings"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5320
+#: modules/configuration.org:5333
 #, no-wrap
 msgid ""
 "settings =\n"
@@ -16692,7 +16713,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5347
+#: modules/configuration.org:5360
 #, no-wrap
 msgid ""
 "\"sidebar.verticalTabs\" = true;\n"
@@ -16700,7 +16721,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5350
+#: modules/configuration.org:5363
 #, no-wrap
 msgid ""
 "    \"browser.translations.automaticallyPopup\" = false;\n"
@@ -16711,13 +16732,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:5357
+#: modules/configuration.org:5370
 #, no-wrap
 msgid "Theme files"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5359
+#: modules/configuration.org:5372
 msgid ""
 "parfait's repository is already shaped like a profile's =chrome/= directory, "
 "so the whole tree is linked in as-is. =profilesPath= is an internal option, "
@@ -16726,13 +16747,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:5364
+#: modules/configuration.org:5377
 #, no-wrap
 msgid "firefox-parfait-tree"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5366
+#: modules/configuration.org:5379
 #, no-wrap
 msgid ""
 "home.file.\"${config.programs.firefox.profilesPath}/natsukium/chrome\".source "
@@ -16740,13 +16761,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:5369
+#: modules/configuration.org:5382
 #, no-wrap
 msgid "Containers"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5371
+#: modules/configuration.org:5384
 msgid ""
 "Declaring the container pins its ID so routing rules can address it by "
 "=firefox-container-1=. =containersForce= allows home-manager to write "
@@ -16754,13 +16775,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:5375
+#: modules/configuration.org:5388
 #, no-wrap
 msgid "firefox-containers"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5377
+#: modules/configuration.org:5390
 #, no-wrap
 msgid ""
 "containers.work = {\n"
@@ -16772,7 +16793,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5385
+#: modules/configuration.org:5398
 msgid ""
 "Mozilla's Multi-Account Containers only matches on "
 "domain. [[https://github.com/kintesh/containerise][containerise]] matches "
@@ -16780,7 +16801,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5388
+#: modules/configuration.org:5401
 msgid ""
 "Rules only route inbound: routing non-work paths back out breaks sign-in, as "
 "container switches reopen tabs and drop POST bodies (such as SAML assertions "
@@ -16788,13 +16809,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:5392
+#: modules/configuration.org:5405
 #, no-wrap
 msgid "firefox-containerise-rules"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5394
+#: modules/configuration.org:5407
 #, no-wrap
 msgid ""
 "settings.\"containerise@kinte.sh\" = {\n"
@@ -16817,13 +16838,13 @@ msgid ""
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:5412
+#: modules/configuration.org:5425
 #, no-wrap
 msgid "Search Engines"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5414
+#: modules/configuration.org:5427
 msgid ""
 "Custom search engines for the package registries and documentation I search "
 "daily; a short alias in the address bar (=@np= and friends) beats navigating "
@@ -16831,7 +16852,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5424
+#: modules/configuration.org:5437
 #, no-wrap
 msgid ""
 "{ pkgs }:\n"
@@ -16842,31 +16863,31 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5430
+#: modules/configuration.org:5443
 #, no-wrap
 msgid "<<browser-search-engine-nixos-wiki>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5432
+#: modules/configuration.org:5445
 #, no-wrap
 msgid "<<browser-search-engine-noogle>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5434
+#: modules/configuration.org:5447
 #, no-wrap
 msgid "<<browser-search-engine-crates-io>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5436
+#: modules/configuration.org:5449
 #, no-wrap
 msgid "<<browser-search-engine-npm>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5438
+#: modules/configuration.org:5451
 #, no-wrap
 msgid ""
 "    <<browser-search-engine-pypi>>\n"
@@ -16875,26 +16896,26 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:5443
+#: modules/configuration.org:5456
 #, no-wrap
 msgid "Nix Packages"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5445
+#: modules/configuration.org:5458
 msgid ""
 "The icon comes from =nixos-icons= in nixpkgs rather than an external URL "
 "that could move or vanish."
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:5448
+#: modules/configuration.org:5461
 #, no-wrap
 msgid "browser-search-engine-nix-packages"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5450
+#: modules/configuration.org:5463
 #, no-wrap
 msgid ""
 "nix-packages = {\n"
@@ -16917,7 +16938,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5468
+#: modules/configuration.org:5481
 #, no-wrap
 msgid ""
 "  icon = "
@@ -16927,19 +16948,19 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:5473
+#: modules/configuration.org:5486
 #, no-wrap
 msgid "NixOS Wiki"
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:5475
+#: modules/configuration.org:5488
 #, no-wrap
 msgid "browser-search-engine-nixos-wiki"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5477
+#: modules/configuration.org:5490
 #, no-wrap
 msgid ""
 "nixos-wiki = {\n"
@@ -16952,26 +16973,26 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:5485
+#: modules/configuration.org:5498
 #, no-wrap
 msgid "noogle"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5487
+#: modules/configuration.org:5500
 msgid ""
 "[[https://noogle.dev/][noogle]] is a Nix function search engine, the "
 "equivalent of Hoogle for Haskell."
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:5489
+#: modules/configuration.org:5502
 #, no-wrap
 msgid "browser-search-engine-noogle"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5491
+#: modules/configuration.org:5504
 #, no-wrap
 msgid ""
 "noogle = {\n"
@@ -16983,19 +17004,19 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:5499
+#: modules/configuration.org:5512
 #, no-wrap
 msgid "crates.io"
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:5501
+#: modules/configuration.org:5514
 #, no-wrap
 msgid "browser-search-engine-crates-io"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5503
+#: modules/configuration.org:5516
 #, no-wrap
 msgid ""
 "crates-io = {\n"
@@ -17007,19 +17028,19 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:5511
+#: modules/configuration.org:5524
 #, no-wrap
 msgid "npm"
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:5513
+#: modules/configuration.org:5526
 #, no-wrap
 msgid "browser-search-engine-npm"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5515
+#: modules/configuration.org:5528
 #, no-wrap
 msgid ""
 "npm = {\n"
@@ -17032,19 +17053,19 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:5523
+#: modules/configuration.org:5536
 #, no-wrap
 msgid "PyPI"
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:5525
+#: modules/configuration.org:5538
 #, no-wrap
 msgid "browser-search-engine-pypi"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5527
+#: modules/configuration.org:5540
 #, no-wrap
 msgid ""
 "pypi = {\n"
@@ -17056,13 +17077,13 @@ msgid ""
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:5535
+#: modules/configuration.org:5548
 #, no-wrap
 msgid "Extensions"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5537
+#: modules/configuration.org:5550
 msgid ""
 "Both profiles take the same extension list. The packages come from two "
 "overlay sets: =firefox-addons= repackages the NUR firefox-addons repository, "
@@ -17070,7 +17091,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5547
+#: modules/configuration.org:5560
 #, no-wrap
 msgid ""
 "{ pkgs }:\n"
@@ -17097,20 +17118,20 @@ msgid ""
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:5572
+#: modules/configuration.org:5585
 #, no-wrap
 msgid "Neovim"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5574
+#: modules/configuration.org:5587
 msgid ""
 "Neovim is the editor I spend the most time in, primarily for coding — though "
 "the gravitational pull of =org-mode= is slowly dragging me over to Emacs."
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5578
+#: modules/configuration.org:5591
 msgid ""
 "Everything Neovim-related lives under =features/editor/neovim/=: the wrapped "
 "derivation (=package.nix=) and the lua configuration. The flake-parts module "
@@ -17118,7 +17139,7 @@ msgid ""
 msgstr ""
 
 #. type: plain list 1.
-#: modules/configuration.org:5584
+#: modules/configuration.org:5597
 #, no-wrap
 msgid ""
 "=perSystem.packages.neovim= makes =nix run .#neovim= work on every\n"
@@ -17126,7 +17147,7 @@ msgid ""
 msgstr ""
 
 #. type: plain list 2.
-#: modules/configuration.org:5589
+#: modules/configuration.org:5602
 #, no-wrap
 msgid ""
 "=flake.modules.homeManager.neovim= registers the module in the\n"
@@ -17137,7 +17158,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5591
+#: modules/configuration.org:5604
 #, no-wrap
 msgid ""
 "{ ... }:\n"
@@ -17154,7 +17175,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5603
+#: modules/configuration.org:5616
 #, no-wrap
 msgid ""
 "  config = lib.mkIf config.my.programs.neovim.enable {\n"
@@ -17168,7 +17189,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5612
+#: modules/configuration.org:5625
 #, no-wrap
 msgid ""
 "  perSystem =\n"
@@ -17180,13 +17201,13 @@ msgid ""
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:5620
+#: modules/configuration.org:5633
 #, no-wrap
 msgid "Emacs"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5622
+#: modules/configuration.org:5635
 msgid ""
 "Emacs has been my second-most-used editor since early 2026. The draw is "
 "=org-mode= — the workflows built around =org-capture= and =org-agenda= are "
@@ -17196,14 +17217,14 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5628
+#: modules/configuration.org:5641
 msgid ""
 "The feature lives alongside Neovim under =features/editor/emacs/= and pulls "
 "the same double duty:"
 msgstr ""
 
 #. type: plain list 1.
-#: modules/configuration.org:5637
+#: modules/configuration.org:5650
 #, no-wrap
 msgid ""
 "=perSystem.packages.emacs= exposes a wrapped emacs as a flake\n"
@@ -17215,7 +17236,7 @@ msgid ""
 msgstr ""
 
 #. type: plain list 2.
-#: modules/configuration.org:5643
+#: modules/configuration.org:5656
 #, no-wrap
 msgid ""
 "=flake.modules.homeManager.emacs= registers the module in the internal\n"
@@ -17227,7 +17248,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5646
+#: modules/configuration.org:5659
 #, no-wrap
 msgid ""
 "{ lib, inputs, ... }:\n"
@@ -17237,7 +17258,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5650
+#: modules/configuration.org:5663
 #, no-wrap
 msgid ""
 "emacsUnwrapped =\n"
@@ -17250,7 +17271,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5663
+#: modules/configuration.org:5676
 #, no-wrap
 msgid ""
 "tangle =\n"
@@ -17274,7 +17295,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5681
+#: modules/configuration.org:5694
 #, no-wrap
 msgid ""
 "tangleEl =\n"
@@ -17289,7 +17310,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5696
+#: modules/configuration.org:5709
 #, no-wrap
 msgid ""
 "quickstart =\n"
@@ -17307,7 +17328,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5708
+#: modules/configuration.org:5721
 #, no-wrap
 msgid ""
 "mkEmacs =\n"
@@ -17318,7 +17339,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5721
+#: modules/configuration.org:5734
 #, no-wrap
 msgid ""
 "  mkStandalone =\n"
@@ -17356,7 +17377,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5752
+#: modules/configuration.org:5765
 #, no-wrap
 msgid ""
 "config = lib.mkIf config.my.programs.emacs.enable {\n"
@@ -17367,7 +17388,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5758
+#: modules/configuration.org:5771
 #, no-wrap
 msgid ""
 "services.emacs = {\n"
@@ -17377,19 +17398,19 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5763
+#: modules/configuration.org:5776
 #, no-wrap
 msgid "<<emacs-daemon-path>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5765
+#: modules/configuration.org:5778
 #, no-wrap
 msgid "<<emacs-client-app>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5767
+#: modules/configuration.org:5780
 #, no-wrap
 msgid ""
 "xdg.configFile.\"emacs/init.el\".source = tangleEl pkgs ./init.org;\n"
@@ -17403,7 +17424,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5773
+#: modules/configuration.org:5786
 #, no-wrap
 msgid ""
 "    home.shellAliases = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin "
@@ -17416,7 +17437,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5779
+#: modules/configuration.org:5792
 #, no-wrap
 msgid ""
 "  perSystem =\n"
@@ -17428,7 +17449,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5788
+#: modules/configuration.org:5801
 #, no-wrap
 msgid ""
 "{\n"
@@ -17485,13 +17506,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:5839
+#: modules/configuration.org:5852
 #, no-wrap
 msgid "Daemon PATH"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5841
+#: modules/configuration.org:5854
 msgid ""
 "launchd hands its agents only the system =PATH=, and =init.org= repairs "
 "=PATH= with =exec-path-from-shell= only when =window-system= is non-nil, "
@@ -17503,7 +17524,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5850
+#: modules/configuration.org:5863
 msgid ""
 "Home Manager restarts the agent only when it crashes or fails, so a clean "
 "=kill-emacs= left it down until the next login, and Emacs Client.app then "
@@ -17512,13 +17533,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:5855
+#: modules/configuration.org:5868
 #, no-wrap
 msgid "emacs-daemon-path"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5857
+#: modules/configuration.org:5870
 #, no-wrap
 msgid ""
 "launchd.agents = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {\n"
@@ -17536,13 +17557,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:5871
+#: modules/configuration.org:5884
 #, no-wrap
 msgid "Emacs Client.app"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5873
+#: modules/configuration.org:5886
 msgid ""
 "=services.emacs.client.enable= only writes a Linux desktop entry, so on "
 "macOS the daemon could be reached from a terminal but not from Finder, the "
@@ -17553,13 +17574,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:5880
+#: modules/configuration.org:5893
 #, no-wrap
 msgid "emacs-client-app"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5882
+#: modules/configuration.org:5895
 #, no-wrap
 msgid ""
 "home.packages = lib.optional pkgs.stdenv.hostPlatform.isDarwin (\n"
@@ -17569,43 +17590,43 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:5887
+#: modules/configuration.org:5900
 #, no-wrap
 msgid "early-init.org"
 msgstr ""
 
 #. type: keyword INCLUDE
-#: modules/configuration.org:5888
+#: modules/configuration.org:5901
 #, no-wrap
 msgid "\"./features/editor/emacs/early-init.org\""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:5889
+#: modules/configuration.org:5902
 #, no-wrap
 msgid "init.org"
 msgstr ""
 
 #. type: keyword INCLUDE
-#: modules/configuration.org:5890
+#: modules/configuration.org:5903
 #, no-wrap
 msgid "\"./features/editor/emacs/init.org\""
 msgstr ""
 
 #. type: heading *
-#: modules/configuration.org:5892
+#: modules/configuration.org:5905
 #, no-wrap
 msgid "Speech to Text"
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:5894
+#: modules/configuration.org:5907
 #, no-wrap
 msgid "Handy"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5896
+#: modules/configuration.org:5909
 msgid ""
 "[[https://handy.computer][Handy]] is an offline speech-to-text app: press a "
 "hotkey, speak, and the transcription is typed into the focused field. The "
@@ -17616,7 +17637,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5902
+#: modules/configuration.org:5915
 msgid ""
 "Almost everything is per-user and cross-platform, so it lives in a "
 "home-manager module: the package plus an autostart agent, a systemd user "
@@ -17627,7 +17648,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5908
+#: modules/configuration.org:5921
 msgid ""
 "The one piece home-manager cannot express is system-level. Handy reads its "
 "global hotkey straight from =/dev/input/event*= via evdev, which only the "
@@ -17641,7 +17662,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:5918
+#: modules/configuration.org:5931
 msgid ""
 "The desktop profile enables it by default, setting the home switch on every "
 "desktop and, on NixOS only, adding the =input= group through its =nixos= "
@@ -17649,7 +17670,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5927
+#: modules/configuration.org:5940
 #, no-wrap
 msgid ""
 "{ ... }:\n"
@@ -17678,7 +17699,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5951
+#: modules/configuration.org:5964
 #, no-wrap
 msgid ""
 "config = lib.mkIf cfg.enable (\n"
@@ -17688,7 +17709,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5956
+#: modules/configuration.org:5969
 #, no-wrap
 msgid ""
 "  systemd.user.services.handy = lib.mkIf cfg.autostart {\n"
@@ -17708,7 +17729,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5971
+#: modules/configuration.org:5984
 #, no-wrap
 msgid ""
 "(lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {\n"
@@ -17716,7 +17737,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5974
+#: modules/configuration.org:5987
 #, no-wrap
 msgid ""
 "        launchd.agents.handy = lib.mkIf cfg.autostart {\n"
@@ -17736,7 +17757,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:5991
+#: modules/configuration.org:6004
 #, no-wrap
 msgid ""
 "nixosModule =\n"
@@ -17751,7 +17772,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6000
+#: modules/configuration.org:6013
 #, no-wrap
 msgid ""
 "      config = lib.mkIf config.my.programs.handy.enable {\n"
@@ -17766,13 +17787,13 @@ msgid ""
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:6015
+#: modules/configuration.org:6028
 #, no-wrap
 msgid "PLaMo Translate"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6017
+#: modules/configuration.org:6030
 msgid ""
 "[[https://huggingface.co/pfnet/plamo-3-translate-2b][PLaMo 3 Translate]] is "
 "Preferred Networks' translation model. I run the 2B variant locally so that "
@@ -17781,13 +17802,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:6022
+#: modules/configuration.org:6035
 #, no-wrap
 msgid "Why vllm-metal"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6024
+#: modules/configuration.org:6037
 msgid ""
 "I benchmarked two servers on an M5 Max: llama.cpp with the official GGUF, "
 "and [[https://github.com/vllm-project/vllm-metal][vllm-metal]] (vLLM on MLX) "
@@ -17800,13 +17821,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:6032
+#: modules/configuration.org:6045
 #, no-wrap
 msgid "The model directory"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6034
+#: modules/configuration.org:6047
 msgid ""
 "The weights download on first start, through the Hugging Face CLI that vLLM "
 "already brings, pinned to a revision of each repository. The MLX repository "
@@ -17818,7 +17839,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6042
+#: modules/configuration.org:6055
 msgid ""
 "The MLX model code that PFN ships matches the Hugging Face implementation "
 "down to its rounding, with hand-written FP32 RMSNorm and RoPE. I swap in "
@@ -17833,20 +17854,20 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6052
+#: modules/configuration.org:6065
 msgid ""
 "=--trust-remote-code= makes vLLM execute both Python files in that "
 "directory.  Because the revisions are pinned, that code is the code I read."
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:6055
+#: modules/configuration.org:6068
 #, no-wrap
 msgid "KV cache size"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6057
+#: modules/configuration.org:6070
 msgid ""
 "Left to itself, vllm-metal sizes the KV cache as a fraction of all Metal "
 "memory, and on this 128 GB machine that reserved 94 GiB for a 2B model. The "
@@ -17859,7 +17880,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6066
+#: modules/configuration.org:6079
 msgid ""
 "So I give the budget in bytes, from what the scheduler can actually hold: "
 "=maxNumSeqs= requests of =maxModelLen= tokens. Each of PLaMo 3's 24 layers "
@@ -17869,13 +17890,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:6072
+#: modules/configuration.org:6085
 #, no-wrap
 msgid "Module"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6080
+#: modules/configuration.org:6093
 #, no-wrap
 msgid ""
 "{ inputs, ... }:\n"
@@ -17892,19 +17913,19 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6092
+#: modules/configuration.org:6105
 #, no-wrap
 msgid "inherit (inputs.pyproject-build-systems.inputs) pyproject-nix uv2nix;"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6094
+#: modules/configuration.org:6107
 #, no-wrap
 msgid "workspace = uv2nix.lib.workspace.loadWorkspace { workspaceRoot = ./.; };"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6096
+#: modules/configuration.org:6109
 #, no-wrap
 msgid ""
 "fixups =\n"
@@ -17954,7 +17975,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6137
+#: modules/configuration.org:6150
 #, no-wrap
 msgid ""
 "pythonSet =\n"
@@ -17970,13 +17991,13 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6147
+#: modules/configuration.org:6160
 #, no-wrap
 msgid "env = pythonSet.mkVirtualEnv \"plamo-translate-env\" workspace.deps.default;"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6149
+#: modules/configuration.org:6162
 #, no-wrap
 msgid ""
 "weights = {\n"
@@ -17990,7 +18011,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6158
+#: modules/configuration.org:6171
 #, no-wrap
 msgid ""
 "maxModelLen = 4096;\n"
@@ -17998,7 +18019,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6161
+#: modules/configuration.org:6174
 #, no-wrap
 msgid ""
 "serve = pkgs.writeShellApplication {\n"
@@ -18044,7 +18065,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6197
+#: modules/configuration.org:6210
 #, no-wrap
 msgid ""
 "  log = \"${config.home.homeDirectory}/Library/Logs/plamo-translate.log\";\n"
@@ -18069,7 +18090,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6216
+#: modules/configuration.org:6229
 #, no-wrap
 msgid ""
 "config = lib.mkIf cfg.enable {\n"
@@ -18084,7 +18105,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6224
+#: modules/configuration.org:6237
 #, no-wrap
 msgid ""
 "        launchd.agents.plamo-translate = {\n"
@@ -18109,19 +18130,19 @@ msgid ""
 msgstr ""
 
 #. type: heading *
-#: modules/configuration.org:6245
+#: modules/configuration.org:6258
 #, no-wrap
 msgid "Launcher"
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:6247
+#: modules/configuration.org:6260
 #, no-wrap
 msgid "Vicinae"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6249
+#: modules/configuration.org:6262
 msgid ""
 "[[https://github.com/vicinae/vicinae][Vicinae]] is a cross-platform launcher "
 "for Linux and macOS, designed to run extensions from Raycast, the popular "
@@ -18130,14 +18151,14 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6254
+#: modules/configuration.org:6267
 msgid ""
 "On macOS I disable [[*Spotlight][Spotlight]] in favor of Vicinae, as "
 "described later."
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6263
+#: modules/configuration.org:6276
 #, no-wrap
 msgid ""
 "{ inputs, ... }:\n"
@@ -18154,7 +18175,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6275
+#: modules/configuration.org:6288
 #, no-wrap
 msgid ""
 "options.my.programs.vicinae.enable = lib.mkEnableOption \"vicinae "
@@ -18162,7 +18183,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6277
+#: modules/configuration.org:6290
 #, no-wrap
 msgid ""
 "      config = lib.mkIf config.my.programs.vicinae.enable {\n"
@@ -18189,19 +18210,19 @@ msgid ""
 msgstr ""
 
 #. type: heading *
-#: modules/configuration.org:6298
+#: modules/configuration.org:6311
 #, no-wrap
 msgid "Terminal"
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:6300
+#: modules/configuration.org:6313
 #, no-wrap
 msgid "Felis"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6302
+#: modules/configuration.org:6315
 msgid ""
 "[[https://git.natsukium.com/natsukium/felis][felis]] is a daemon/client "
 "terminal with session persistence across hosts. The system module installs "
@@ -18210,7 +18231,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6307
+#: modules/configuration.org:6320
 msgid ""
 "[[https://github.com/yuru7/moralerspace][Moralerspace]] ships its styles "
 "(Neon, Xenon, Radon, Krypton) as separate font families rather than weights "
@@ -18220,7 +18241,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6318
+#: modules/configuration.org:6331
 #, no-wrap
 msgid ""
 "{ inputs, ... }:\n"
@@ -18237,7 +18258,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6330
+#: modules/configuration.org:6343
 #, no-wrap
 msgid ""
 "      config = lib.mkIf config.my.programs.felis.enable {\n"
@@ -18253,7 +18274,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6341
+#: modules/configuration.org:6354
 #, no-wrap
 msgid ""
 "flake.modules.homeManager.felis =\n"
@@ -18280,13 +18301,13 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6359
+#: modules/configuration.org:6372
 #, no-wrap
 msgid "<<felis-helpers>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6361
+#: modules/configuration.org:6374
 #, no-wrap
 msgid ""
 "  moralerspace = flavor: \"Moralerspace ${flavor} HW\";\n"
@@ -18305,13 +18326,13 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6375
+#: modules/configuration.org:6388
 #, no-wrap
 msgid "options.my.programs.felis.enable = lib.mkEnableOption \"felis\";"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6377
+#: modules/configuration.org:6390
 #, no-wrap
 msgid ""
 "config = lib.mkIf config.my.programs.felis.enable {\n"
@@ -18319,7 +18340,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6380
+#: modules/configuration.org:6393
 #, no-wrap
 msgid ""
 "home.packages = [\n"
@@ -18329,7 +18350,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6385
+#: modules/configuration.org:6398
 #, no-wrap
 msgid ""
 "programs.felis = {\n"
@@ -18339,7 +18360,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6390
+#: modules/configuration.org:6403
 #, no-wrap
 msgid ""
 "settings = {\n"
@@ -18354,7 +18375,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6400
+#: modules/configuration.org:6413
 #, no-wrap
 msgid ""
 "theme = {\n"
@@ -18391,7 +18412,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6432
+#: modules/configuration.org:6445
 #, no-wrap
 msgid ""
 "window = {\n"
@@ -18401,7 +18422,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6437
+#: modules/configuration.org:6450
 #, no-wrap
 msgid ""
 "keymap = {\n"
@@ -18456,7 +18477,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6490
+#: modules/configuration.org:6503
 #, no-wrap
 msgid ""
 "            mouse.scroll_multiplier = 5.0;\n"
@@ -18468,13 +18489,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:6498
+#: modules/configuration.org:6511
 #, no-wrap
 msgid "Session and hint helpers"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6500
+#: modules/configuration.org:6513
 msgid ""
 "The built-in =switch_session= binding only steps one session at a time, and "
 "the built-in search (=Ctrl+Shift+f=) only searches the focused session.  "
@@ -18486,7 +18507,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6507
+#: modules/configuration.org:6520
 msgid ""
 "felis makes only OSC 8 hyperlinks clickable, leaving plain-text URLs and "
 "paths in terminal output to external tools via =pipe=. =felis-hints= "
@@ -18500,13 +18521,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:6515
+#: modules/configuration.org:6528
 #, no-wrap
 msgid "felis-helpers"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6517
+#: modules/configuration.org:6530
 #, no-wrap
 msgid ""
 "opener = if pkgs.stdenv.hostPlatform.isDarwin then \"open\" else "
@@ -18514,91 +18535,91 @@ msgid ""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6524
+#: modules/configuration.org:6537
 #, no-wrap
 msgid "jq -r --arg mode \"''${1:-all}\" '"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6526
+#: modules/configuration.org:6539
 #, no-wrap
 msgid "select(.exited != true)"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6527
+#: modules/configuration.org:6540
 #, no-wrap
 msgid "([.program_status[]?.state]) as $states"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6528
+#: modules/configuration.org:6541
 #, no-wrap
 msgid "([\"blocked\", \"error\", \"working\", \"done\", \"idle\"]"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6529
+#: modules/configuration.org:6542
 #, no-wrap
 msgid "map(select(. as $s"
 msgstr ""
 
 #. type: cell column 1
-#: modules/configuration.org:6529
+#: modules/configuration.org:6542
 #, no-wrap
 msgid "$states"
 msgstr ""
 
 #. type: cell column 2
-#: modules/configuration.org:6529
+#: modules/configuration.org:6542
 #, no-wrap
 msgid "index($s)))"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6530
+#: modules/configuration.org:6543
 #, no-wrap
 msgid "first // \"-\") as $status"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6531
+#: modules/configuration.org:6544
 #, no-wrap
 msgid "select($mode != \"waiting\""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6533
+#: modules/configuration.org:6546
 #, no-wrap
 msgid "["
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6538
+#: modules/configuration.org:6551
 #, no-wrap
 msgid "if . == \"\" then \"-\""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6540
+#: modules/configuration.org:6553
 #, no-wrap
 msgid "split(\"/\")"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6541
+#: modules/configuration.org:6554
 #, no-wrap
 msgid "last"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6547
+#: modules/configuration.org:6560
 #, no-wrap
 msgid "@tsv'"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6521
+#: modules/configuration.org:6534
 #, no-wrap
 msgid ""
 "roster = ''\n"
@@ -18621,7 +18642,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6551
+#: modules/configuration.org:6564
 #, no-wrap
 msgid ""
 "felis-switch = pkgs.writeShellApplication {\n"
@@ -18640,7 +18661,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6566
+#: modules/configuration.org:6579
 #, no-wrap
 msgid ""
 "if [ \"''${1:-}\" = --list ]; then\n"
@@ -18650,7 +18671,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6571
+#: modules/configuration.org:6584
 #, no-wrap
 msgid ""
 "list=$(candidates all)\n"
@@ -18661,13 +18682,13 @@ msgid ""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6581
+#: modules/configuration.org:6594
 #, no-wrap
 msgid "fzf --ansi \\"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6577
+#: modules/configuration.org:6590
 #, no-wrap
 msgid ""
 "self=$(printf %q \"$0\")\n"
@@ -18692,7 +18713,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6594
+#: modules/configuration.org:6607
 #, no-wrap
 msgid ""
 "    id=''${selection%%$'\\t'*}\n"
@@ -18702,25 +18723,25 @@ msgid ""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6611
+#: modules/configuration.org:6624
 #, no-wrap
 msgid "awk -F'\\t' 'NF {print $1}' \\"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6612
+#: modules/configuration.org:6625
 #, no-wrap
 msgid "while read -r id; do"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6614
+#: modules/configuration.org:6627
 #, no-wrap
 msgid "awk -v id=\"$id\" 'NF {print id\"\\t\"$0}'"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6599
+#: modules/configuration.org:6612
 #, no-wrap
 msgid ""
 "felis-grep = pkgs.writeShellApplication {\n"
@@ -18746,13 +18767,13 @@ msgid ""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6624
+#: modules/configuration.org:6637
 #, no-wrap
 msgid "fzf --delimiter='\\t' --with-nth=2.. --prompt='grep scrollback> '"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6622
+#: modules/configuration.org:6635
 #, no-wrap
 msgid ""
 "selection=$(\n"
@@ -18761,7 +18782,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6627
+#: modules/configuration.org:6640
 #, no-wrap
 msgid ""
 "    id=$(printf '%s' \"$selection\" | awk -F'\\t' '{print $1; exit}')\n"
@@ -18771,7 +18792,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6634
+#: modules/configuration.org:6647
 #, no-wrap
 msgid ""
 "felis-hints = pkgs.writeShellApplication {\n"
@@ -18800,19 +18821,19 @@ msgid ""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6670
+#: modules/configuration.org:6683
 #, no-wrap
 msgid "sed 's/^nix log //' \\"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6671
+#: modules/configuration.org:6684
 #, no-wrap
 msgid "awk '!seen[$0]++'"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6658
+#: modules/configuration.org:6671
 #, no-wrap
 msgid ""
 "felis-nix-log = pkgs.writeShellApplication {\n"
@@ -18841,13 +18862,13 @@ msgid ""
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:6685
+#: modules/configuration.org:6698
 #, no-wrap
 msgid "Spotlight"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6687
+#: modules/configuration.org:6700
 msgid ""
 "I don't use Spotlight search, yet its indexer (=mdworker=) keeps consuming "
 "CPU, disk I/O, and disk space in the background, so I turn indexing off by "
@@ -18857,7 +18878,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6698
+#: modules/configuration.org:6711
 #, no-wrap
 msgid ""
 "{ ... }:\n"
@@ -18872,7 +18893,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6708
+#: modules/configuration.org:6721
 #, no-wrap
 msgid ""
 "      <<spotlight-config>>\n"
@@ -18881,13 +18902,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:6715
+#: modules/configuration.org:6728
 #, no-wrap
 msgid "spotlight-options"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6717
+#: modules/configuration.org:6730
 #, no-wrap
 msgid ""
 "options.my.services.spotlight = {\n"
@@ -18901,7 +18922,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6728
+#: modules/configuration.org:6741
 msgid ""
 "=mdutil= targets all volumes with =-a= rather than just =/=: modern macOS "
 "splits the boot disk into a read-only System volume (=/=) and a writable "
@@ -18911,13 +18932,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:6733
+#: modules/configuration.org:6746
 #, no-wrap
 msgid "spotlight-config"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6735
+#: modules/configuration.org:6748
 #, no-wrap
 msgid ""
 "config = {\n"
