@@ -163,8 +163,6 @@
               OTEL_LOG_ASSISTANT_RESPONSES = "1";
               OTEL_LOG_TOOL_DETAILS = "1";
               OTEL_LOG_TOOL_CONTENT = "1";
-
-              CLAUDE_CODE_AUTO_COMPACT_WINDOW = "450000";
             };
           };
 
