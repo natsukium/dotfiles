@@ -70,6 +70,38 @@
     sopsFile = ./secrets.yaml;
   };
 
+  my.services.caddy.cloudflareDns = {
+    enable = true;
+    environmentFile = config.sops.secrets.caddy-environment.path;
+  };
+
+  # HTTPS gives browsers HTTP/2, lifting the six-connection limit that
+  # would otherwise cap parallel translation requests.
+  services.caddy.virtualHosts."llm.home.natsukium.com".extraConfig = ''
+    reverse_proxy work.tail4108.ts.net:28984
+  '';
+
+  # Holds CLOUDFLARE_API_TOKEN=<token>. The token is user-owned and limited to
+  # the natsukium.com zone with Zone Read (caddy-dns/cloudflare looks up the
+  # zone ID) and DNS Write (for the _acme-challenge TXT records). To reissue it
+  # with the cf CLI (npm package "cf"):
+  #
+  #   cf auth login
+  #   cf zones list --name natsukium.com                    # zone ID
+  #   cf user tokens permission-groups list --name 'Zone Read'
+  #   cf user tokens permission-groups list --name 'DNS Write'
+  #   cf user tokens create --name caddy-acme-home-natsukium-com --policies \
+  #     '[{"effect":"allow","resources":{"com.cloudflare.api.account.zone.<zone ID>":"*"},
+  #        "permission_groups":[{"id":"<Zone Read ID>"},{"id":"<DNS Write ID>"}]}]'
+  #
+  # then store the returned .value with
+  # sops set hosts/nixos/manyara/secrets.yaml '["caddy-environment"]' '"CLOUDFLARE_API_TOKEN=<value>"'.
+  # Account-owned tokens are not an option: the cf OAuth login is refused
+  # access to the account token endpoints.
+  sops.secrets.caddy-environment = {
+    sopsFile = ./secrets.yaml;
+  };
+
   services.simple-wol-manager = {
     enable = true;
     host = "0.0.0.0";
