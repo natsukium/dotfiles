@@ -6,11 +6,11 @@
 }:
 let
   # renovate: datasource=github-releases depName=retorquere/zotero-better-bibtex extractVersion=^v(?<version>.+)$
-  version = "9.0.77";
+  version = "9.0.80";
 
   xpi = fetchurl {
     url = "https://github.com/retorquere/zotero-better-bibtex/releases/download/v${version}/zotero-better-bibtex-${version}.xpi";
-    hash = "sha256-pfHSuvj/QshXYbej2PZ5n/wwbwgugCTVuDzoDoWSvQs=";
+    hash = "sha256-cFFuNMs2RM1khNazGXcXs+vllJhWfvlhtzJYmk4M44Q=";
   };
 in
 stdenvNoCC.mkDerivation {
