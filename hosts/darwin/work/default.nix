@@ -1,4 +1,12 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  hmCfg = config.home-manager.users.${config.my.username};
+in
 {
   imports = [
     ../../../systems/darwin/common.nix
@@ -73,33 +81,45 @@
   # paperless-gpt re-OCRs documents with a vision model. Gemma 4 31B read the
   # most fields correctly of the local models tried. It runs on llama.cpp
   # because nixpkgs builds Ollama without MLX, which Ollama requires for this
-  # model.
-  services.llama-cpp = {
+  # model. llama-swap starts it on the first request so that further models
+  # can be added and served from the same OpenAI-compatible endpoint.
+  services.llama-swap = {
     enable = true;
-    port = 28983;
-    extraFlags = [
-      "-hf"
-      "ggml-org/gemma-4-31B-it-GGUF:Q8_0"
-      "-ngl"
-      "999"
-      "-c"
-      "16384"
-      "-np"
-      "1"
-      # The default batch of 512 caps an image at 512 tokens, which loses
-      # detail on a full receipt.
-      "-ub"
-      "2048"
-      "-b"
-      "2048"
-      "--jinja"
-      # Thinking made up four fifths of the generated tokens without
-      # improving the transcription.
-      "--chat-template-kwargs"
-      ''{"enable_thinking":false}''
-      "--reasoning-budget"
-      "0"
-    ];
+    listenAddress = "0.0.0.0";
+    port = 28984;
+    settings = {
+      models.gemma-4-31b.cmd =
+        "${lib.getExe' pkgs.llama-cpp "llama-server"} --port \${PORT} "
+        + lib.escapeShellArgs [
+          "-hf"
+          "ggml-org/gemma-4-31B-it-GGUF:Q8_0"
+          "-ngl"
+          "999"
+          "-c"
+          "16384"
+          "-np"
+          "1"
+          # The default batch of 512 caps an image at 512 tokens, which loses
+          # detail on a full receipt.
+          "-ub"
+          "2048"
+          "-b"
+          "2048"
+          "--jinja"
+          # Thinking made up four fifths of the generated tokens without
+          # improving the transcription.
+          "--chat-template-kwargs"
+          ''{"enable_thinking":false}''
+          "--reasoning-budget"
+          "0"
+        ];
+      # PLaMo stays a launchd agent of its own because its vllm-metal
+      # environment lives in home-manager; llama-swap only routes to it.
+      peers.plamo = {
+        proxy = "http://127.0.0.1:${toString hmCfg.my.services.plamo-translate.port}";
+        models = [ "plamo-3-translate-2b" ];
+      };
+    };
   };
 
   services.paperless-gpt = {
@@ -112,8 +132,8 @@
       LLM_MODEL = "gemma-4-31b";
       VISION_LLM_PROVIDER = "openai";
       VISION_LLM_MODEL = "gemma-4-31b";
-      OPENAI_BASE_URL = "http://127.0.0.1:${toString config.services.llama-cpp.port}/v1";
-      # Required by the client but ignored by llama-server.
+      OPENAI_BASE_URL = "http://127.0.0.1:${toString config.services.llama-swap.port}/v1";
+      # Required by the client but ignored by llama-swap.
       OPENAI_API_KEY = "unused";
       OCR_PROVIDER = "llm";
       # Receipts issued as PDFs already carry exact text.
