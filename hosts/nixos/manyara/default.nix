@@ -78,8 +78,14 @@
       hash = "sha256-rpvV/CHi6aqTqJbMtoSDuOUIENkhOdXwbOiXtOkJEmw=";
     };
     environmentFile = config.sops.secrets.caddy-environment.path;
+    # The zone lookup goes to public resolvers because the tailnet resolver
+    # manyara uses answers the SOA query under *.home.natsukium.com, which
+    # AdGuard Home rewrites, with NOTIMP.
     globalConfig = ''
-      acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+      cert_issuer acme {
+        dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+        resolvers 1.1.1.1 1.0.0.1
+      }
     '';
     # HTTPS gives browsers HTTP/2, lifting the six-connection limit that
     # would otherwise cap parallel translation requests.
