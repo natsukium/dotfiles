@@ -115,6 +115,8 @@ existing package, is enough. Remove these overrides once the issues are fixed up
 temporary-fix = final: prev: {
   <<rustaceanvim>>
   <<hadolint>>
+  <<rubicon-objc>>
+  <<handy>>
 };
 #+end_src
 
@@ -161,6 +163,63 @@ haskellPackages = prev.haskellPackages.extend (
     spdx = final.haskell.lib.compose.doJailbreak hprev.spdx;
   }
 );
+#+end_src
+
+** rubicon-objc
+
+Maestral pulls in desktop-notifier, whose 6.3.0 release requires
+=rubicon-objc>=0.5.7= on macOS while nixpkgs still ships 0.5.3. The runtime
+dependency check rejects the mismatch, so Maestral fails to build on every
+darwin host. Relaxing the bound in desktop-notifier would build but risks
+calling Objective-C bridge APIs that 0.5.3 lacks, so I bump rubicon-objc to
+the release desktop-notifier asks for instead. That release moved the
+Objective-C test fixtures from =tests/objc= to =testbed/objc=, built by the
+top-level =make darwin=, so the check setup follows them. Its new
+=test_cocoa_lifecycle= starts an =NSApplication=, which aborts the whole
+pytest process in the build sandbox where no window server is reachable, so I
+disable it. rubicon-objc is darwin-only, so the Linux hosts keep their cached
+closures. Drop this once nixpkgs packages 0.5.7 or later.
+
+#+NAME: rubicon-objc
+#+begin_src nix
+pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+  (pyfinal: pyprev: {
+    rubicon-objc = pyprev.rubicon-objc.overridePythonAttrs (old: rec {
+      version = "0.5.7";
+      src = final.fetchFromGitHub {
+        owner = "beeware";
+        repo = "rubicon-objc";
+        tag = "v${version}";
+        hash = "sha256-dsEx9cPkJAgShDne4YbY2yaHQsSS8ljXhX2TpOzfNS4=";
+      };
+      preCheck = ''
+        make darwin
+      '';
+      disabledTests = (old.disabledTests or [ ]) ++ [ "test_cocoa_lifecycle" ];
+    });
+  })
+];
+#+end_src
+
+** handy
+
+Handy 0.10.3 added a test that compares the CoreAudio mute switch against
+=osascript=. The Nix sandbox on macOS has no =osascript=, so the test panics on
+the missing binary whenever the build machine has an output device with a mute
+switch, as the GitHub macOS runner does. I skip that one test on darwin. Drop
+this once nixpkgs skips it.
+
+#+NAME: handy
+#+begin_src nix
+handy =
+  if prev.stdenv.hostPlatform.isDarwin then
+    prev.handy.overrideAttrs (old: {
+      checkFlags = (old.checkFlags or [ ]) ++ [
+        "--skip=managers::audio::tests::coreaudio_mute_reads_the_same_switch_as_applescript"
+      ];
+    })
+  else
+    prev.handy;
 #+end_src
 
 * pre-release
