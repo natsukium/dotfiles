@@ -5,11 +5,11 @@
 { fetchFromGitHub }:
 let
   # renovate: datasource=github-releases depName=reizumii/parfait extractVersion=^v(?<version>.+)$
-  version = "1.4";
+  version = "1.5";
 in
 fetchFromGitHub {
   owner = "reizumii";
   repo = "parfait";
   tag = "v${version}";
-  hash = "sha256-Y23lhRaFS2Y1xnmMPbv4pUvoAfRYczOi2RAPYSRDXu0=";
+  hash = "sha256-R3GI980xXlgZ8go8ph8hdW6NPLmGUxnXagzLSmBwNCM=";
 }
