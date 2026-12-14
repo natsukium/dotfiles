@@ -1,7 +1,7 @@
 diff --git a/vllm_metal/attention/impls/sdpa.py b/vllm_metal/attention/impls/sdpa.py
 --- a/vllm_metal/attention/impls/sdpa.py
 +++ b/vllm_metal/attention/impls/sdpa.py
-@@ -77,9 +77,9 @@ def _has_packed_qkv_sdpa_contract(module: nn.Module) -> bool:
+@@ -78,9 +78,9 @@
      return (
          hasattr(module, "qkv_proj")
          and hasattr(module, "o_proj")
@@ -14,7 +14,7 @@ diff --git a/vllm_metal/attention/impls/sdpa.py b/vllm_metal/attention/impls/sdp
          and hasattr(module, "scale")
          and has_rotary
      )
-@@ -356,6 +356,8 @@ def prepare_sdpa_qkv(
+@@ -362,6 +362,8 @@
      # corrupt downstream kernel shapes.
      if hasattr(inner, "head_dim"):
          head_dim = inner.head_dim
@@ -23,17 +23,17 @@ diff --git a/vllm_metal/attention/impls/sdpa.py b/vllm_metal/attention/impls/sdp
      elif hasattr(inner, "k_proj"):
          head_dim = _projection_out_features(inner.k_proj) // n_kv_heads
      else:
-@@ -366,7 +368,8 @@ def prepare_sdpa_qkv(
-         )
- 
-     if packed_qkv:
+@@ -384,7 +386,8 @@
+         keys = keys.reshape(B, L, n_kv_heads, head_dim)
+         values = values.reshape(B, L, n_kv_heads, head_dim)
+     elif packed_qkv:
 -        qkv = inner.qkv_proj(x)
 +        # Quantized scales stored in fp16 promote bf16 activations to fp32.
 +        qkv = inner.qkv_proj(x).astype(x.dtype)
          q_width = n_heads * head_dim
          kv_width = n_kv_heads * head_dim
          queries, keys, values = mx.split(qkv, [q_width, q_width + kv_width], axis=-1)
-@@ -702,11 +705,13 @@ def sdpa_forward(
+@@ -701,11 +704,13 @@
      n_heads = (
          getattr(inner, "n_heads", None)
          or getattr(inner, "num_attention_heads", None)
@@ -47,7 +47,7 @@ diff --git a/vllm_metal/attention/impls/sdpa.py b/vllm_metal/attention/impls/sdp
          or inner.num_key_value_heads
      )
  
-@@ -1202,7 +1207,7 @@ def sdpa_forward(
+@@ -1194,7 +1199,7 @@
          else:
              out = out * mx.sigmoid(gate)
      out = apply_g_proj_gate(inner, out, x, n_heads, actual_head_dim)
@@ -59,7 +59,7 @@ diff --git a/vllm_metal/attention/impls/sdpa.py b/vllm_metal/attention/impls/sdp
 diff --git a/vllm_metal/attention/impls/varlen_rope_compat.py b/vllm_metal/attention/impls/varlen_rope_compat.py
 --- a/vllm_metal/attention/impls/varlen_rope_compat.py
 +++ b/vllm_metal/attention/impls/varlen_rope_compat.py
-@@ -179,7 +179,10 @@ def apply_packed_rope(
+@@ -170,7 +170,10 @@
          and queries.shape[2] == segment_count
          and (not apply_keys or keys.shape[2] == segment_count)
          and all(cu_seqlens[i] == i for i in range(segment_count + 1))
@@ -74,7 +74,7 @@ diff --git a/vllm_metal/attention/impls/varlen_rope_compat.py b/vllm_metal/atten
 diff --git a/vllm_metal/attention/patching.py b/vllm_metal/attention/patching.py
 --- a/vllm_metal/attention/patching.py
 +++ b/vllm_metal/attention/patching.py
-@@ -28,7 +28,13 @@ def find_layers(model: Any) -> list[Any]:
+@@ -28,7 +28,13 @@
      # Try root.model.layers (Qwen3 Model wrapper)
      layers_container = getattr(root, "model", root)
      if hasattr(layers_container, "layers"):
@@ -89,7 +89,7 @@ diff --git a/vllm_metal/attention/patching.py b/vllm_metal/attention/patching.py
      elif hasattr(root, "layers"):
          return root.layers
      else:
-@@ -39,7 +45,7 @@ def find_layers(model: Any) -> list[Any]:
+@@ -52,7 +58,7 @@
  
  # Attribute names to probe on each layer, in priority order. LFM2 uses
  # ``conv`` for its ShortConv layers, which have no attention submodule.
@@ -101,7 +101,7 @@ diff --git a/vllm_metal/attention/patching.py b/vllm_metal/attention/patching.py
 diff --git a/vllm_metal/v1/model_adapter.py b/vllm_metal/v1/model_adapter.py
 --- a/vllm_metal/v1/model_adapter.py
 +++ b/vllm_metal/v1/model_adapter.py
-@@ -1250,7 +1250,8 @@ validate_paged_attention_support` only when ``kv_heads_per_layer`` has
+@@ -1283,7 +1283,8 @@
          without a ``sliding_window``, or without either source, return
          ``None``, keeping window enforcement disabled everywhere.
          """
@@ -114,25 +114,25 @@ diff --git a/vllm_metal/v1/model_adapter.py b/vllm_metal/v1/model_adapter.py
 diff --git a/vllm_metal/v1/model_lifecycle.py b/vllm_metal/v1/model_lifecycle.py
 --- a/vllm_metal/v1/model_lifecycle.py
 +++ b/vllm_metal/v1/model_lifecycle.py
-@@ -421,6 +421,9 @@ class ModelLifecycle:
-                 model_name,
-                 lazy=lazy_weights or bool(expert_cache_bytes),
+@@ -486,6 +486,9 @@
+                 token=hub.token,
+                 cache_dir=hub.cache_dir,
                  revision=revision,
 +                trust_remote_code=bool(
 +                    getattr(model_config, "trust_remote_code", False)
 +                ),
              )
              if expert_cache_bytes:
-                 self._runner._expert_store = ExpertStore.install(
-@@ -469,6 +472,7 @@ class ModelLifecycle:
-         *,
-         lazy: bool = False,
+                 model_dir = self._resolved_model_path
+@@ -560,6 +563,7 @@
          revision: str | None = None,
+         token: str | bool | None = None,
+         cache_dir: str | None = None,
 +        trust_remote_code: bool = False,
      ) -> Any:
-         model_path = resolve_mlx_lm_model_path(model_name, revision=revision)
-         # Pooling backends read checkpoint files next to the weights
-@@ -477,7 +481,9 @@ class ModelLifecycle:
+         model_path = resolve_mlx_lm_model_path(
+             model_name, revision=revision, token=token, cache_dir=cache_dir
+@@ -570,7 +574,9 @@
          # snapshot that is missing a file the loader never asked for.
          self._resolved_model_path = model_path
          with _mlx_lm_compatible_model_path(model_path) as compatible_model_name:
