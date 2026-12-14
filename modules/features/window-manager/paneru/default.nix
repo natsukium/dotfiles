@@ -43,7 +43,15 @@
                 # Emacs child frames report as AXWindow/AXFloatingWindow, so paneru tiles
                 # the Corfu popup alongside its parent frame and collapses it. The patch
                 # rejects windows that have a parent at the WindowServer level.
-                patches = (oldAttrs.patches or [ ]) ++ [ ./emacs-child-frame.patch ];
+                #
+                # The border overlay covers the whole screen above every window, so the
+                # macOS window-sharing picker never offers "Share this window". The patch
+                # places it directly below the focused window instead when nothing is
+                # dimmed.
+                patches = (oldAttrs.patches or [ ]) ++ [
+                  ./emacs-child-frame.patch
+                  ./overlay-below-focused.patch
+                ];
               });
 
           settings = {
