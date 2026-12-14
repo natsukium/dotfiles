@@ -70,6 +70,7 @@
         allowedCommands = [
           "^update-nix-hash .+$"
           "^nix-update --flake --version=skip [A-Za-z0-9_.-]+$"
+          "^nix-update --flake --version=skip --override-filename [A-Za-z0-9_./-]+\\.nix [A-Za-z0-9_.-]+$"
           "^sync-vllm-metal [A-Za-z0-9_./-]+/pyproject\\.toml$"
         ];
       };

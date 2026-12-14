@@ -48,4 +48,11 @@
       };
     };
 
+  perSystem =
+    { pkgs, ... }:
+    {
+      # A flake output so Renovate can run nix-update on it: the plugin hash
+      # covers a vendored module tree that only a build can recompute.
+      packages.caddy-cloudflare = pkgs.callPackage ./package.nix { };
+    };
 }

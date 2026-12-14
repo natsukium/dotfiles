@@ -43,6 +43,30 @@
         executionMode: "update",
       },
     },
+    // The plugin hash covers Caddy's source with the plugin's modules vendored
+    // in, so only a build can recompute it, and a Caddy bump in nixpkgs
+    // invalidates it as much as a plugin bump does. nix-update rebuilds it,
+    // told the file because the derivation's position is inside nixpkgs.
+    {
+      matchDepNames: ["github.com/caddy-dns/cloudflare"],
+      postUpgradeTasks: {
+        commands: [
+          "nix-update --flake --version=skip --override-filename {{{packageFile}}} caddy-cloudflare",
+        ],
+        fileFilters: ["**/*.nix"],
+        executionMode: "update",
+      },
+    },
+    {
+      matchUpdateTypes: ["lockFileMaintenance"],
+      postUpgradeTasks: {
+        commands: [
+          "nix-update --flake --version=skip --override-filename modules/features/caddy/package.nix caddy-cloudflare",
+        ],
+        fileFilters: ["**/*.nix"],
+        executionMode: "update",
+      },
+    },
     // plamo-translate's pins all follow from the vllm-metal release, which
     // sync-vllm-metal reads back. CI builds the environment but cannot run it
     // on Metal, so I merge by hand after starting the server.
