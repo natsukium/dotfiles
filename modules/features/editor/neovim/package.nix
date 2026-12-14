@@ -36,7 +36,7 @@ let
   mapBuiltinPluginToPath = map (p: "$out/share/nvim/runtime/plugin/${p}");
   disabledBuiltinPluginPaths = mapBuiltinPluginToPath [
     "matchit.vim"
-    "matchparen.vim"
+    "matchparen.lua"
     "netrwPlugin.vim"
     "tutor.vim"
   ];
