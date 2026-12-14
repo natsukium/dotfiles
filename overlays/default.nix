@@ -49,6 +49,32 @@
         spdx = final.haskell.lib.compose.doJailbreak hprev.spdx;
       }
     );
+    pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+      (pyfinal: pyprev: {
+        rubicon-objc = pyprev.rubicon-objc.overridePythonAttrs (old: rec {
+          version = "0.5.7";
+          src = final.fetchFromGitHub {
+            owner = "beeware";
+            repo = "rubicon-objc";
+            tag = "v${version}";
+            hash = "sha256-dsEx9cPkJAgShDne4YbY2yaHQsSS8ljXhX2TpOzfNS4=";
+          };
+          preCheck = ''
+            make darwin
+          '';
+          disabledTests = (old.disabledTests or [ ]) ++ [ "test_cocoa_lifecycle" ];
+        });
+      })
+    ];
+    handy =
+      if prev.stdenv.hostPlatform.isDarwin then
+        prev.handy.overrideAttrs (old: {
+          checkFlags = (old.checkFlags or [ ]) ++ [
+            "--skip=managers::audio::tests::coreaudio_mute_reads_the_same_switch_as_applescript"
+          ];
+        })
+      else
+        prev.handy;
   };
 
   pre-release = final: prev: { };

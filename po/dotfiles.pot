@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"POT-Creation-Date: 2026-12-06 00:22+0900\n"
+"POT-Creation-Date: 2026-12-14 19:00+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -7295,17 +7295,19 @@ msgid ""
 "temporary-fix = final: prev: {\n"
 "  <<rustaceanvim>>\n"
 "  <<hadolint>>\n"
+"  <<rubicon-objc>>\n"
+"  <<handy>>\n"
 "};"
 msgstr ""
 
 #. type: keyword NAME
-#: overlays/configuration.org:121 overlays/configuration.org:134
+#: overlays/configuration.org:123 overlays/configuration.org:136
 #, no-wrap
 msgid "rustaceanvim"
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:123
+#: overlays/configuration.org:125
 msgid ""
 "rustaceanvim's integration tests fail on aarch64-linux and on the macOS CI "
 "runner. Buffers from one spec outlive its teardown, so the next spec hits "
@@ -7320,7 +7322,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: overlays/configuration.org:136
+#: overlays/configuration.org:138
 #, no-wrap
 msgid ""
 "vimPlugins =\n"
@@ -7338,13 +7340,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: overlays/configuration.org:148 overlays/configuration.org:156
+#: overlays/configuration.org:150 overlays/configuration.org:158
 #, no-wrap
 msgid "hadolint"
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:150
+#: overlays/configuration.org:152
 msgid ""
 "The neovim package bundles hadolint. Since nixpkgs moved its default GHC "
 "from 9.10 to 9.12 in late November 2026, two of its dependencies fail to "
@@ -7355,7 +7357,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: overlays/configuration.org:158
+#: overlays/configuration.org:160
 #, no-wrap
 msgid ""
 "haskellPackages = prev.haskellPackages.extend (\n"
@@ -7368,13 +7370,92 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: overlays/configuration.org:166 overlays/configuration.org:172
+#: overlays/configuration.org:168 overlays/configuration.org:183
+#, no-wrap
+msgid "rubicon-objc"
+msgstr ""
+
+#. type: paragraph
+#: overlays/configuration.org:170
+msgid ""
+"Maestral pulls in desktop-notifier, whose 6.3.0 release requires "
+"=rubicon-objc>=0.5.7= on macOS while nixpkgs still ships 0.5.3. The runtime "
+"dependency check rejects the mismatch, so Maestral fails to build on every "
+"darwin host. Relaxing the bound in desktop-notifier would build but risks "
+"calling Objective-C bridge APIs that 0.5.3 lacks, so I bump rubicon-objc to "
+"the release desktop-notifier asks for instead. That release moved the "
+"Objective-C test fixtures from =tests/objc= to =testbed/objc=, built by the "
+"top-level =make darwin=, so the check setup follows them. Its new "
+"=test_cocoa_lifecycle= starts an =NSApplication=, which aborts the whole "
+"pytest process in the build sandbox where no window server is reachable, so "
+"I disable it. rubicon-objc is darwin-only, so the Linux hosts keep their "
+"cached closures. Drop this once nixpkgs packages 0.5.7 or later."
+msgstr ""
+
+#. type: paragraph in src
+#: overlays/configuration.org:185
+#, no-wrap
+msgid ""
+"pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [\n"
+"  (pyfinal: pyprev: {\n"
+"    rubicon-objc = pyprev.rubicon-objc.overridePythonAttrs (old: rec {\n"
+"      version = \"0.5.7\";\n"
+"      src = final.fetchFromGitHub {\n"
+"        owner = \"beeware\";\n"
+"        repo = \"rubicon-objc\";\n"
+"        tag = \"v${version}\";\n"
+"        hash = \"sha256-dsEx9cPkJAgShDne4YbY2yaHQsSS8ljXhX2TpOzfNS4=\";\n"
+"      };\n"
+"      preCheck = ''\n"
+"        make darwin\n"
+"      '';\n"
+"      disabledTests = (old.disabledTests or [ ]) ++ [ "
+"\"test_cocoa_lifecycle\" ];\n"
+"    });\n"
+"  })\n"
+"];"
+msgstr ""
+
+#. type: keyword NAME
+#: overlays/configuration.org:204 overlays/configuration.org:212
+#, no-wrap
+msgid "handy"
+msgstr ""
+
+#. type: paragraph
+#: overlays/configuration.org:206
+msgid ""
+"Handy 0.10.3 added a test that compares the CoreAudio mute switch against "
+"=osascript=. The Nix sandbox on macOS has no =osascript=, so the test panics "
+"on the missing binary whenever the build machine has an output device with a "
+"mute switch, as the GitHub macOS runner does. I skip that one test on "
+"darwin. Drop this once nixpkgs skips it."
+msgstr ""
+
+#. type: paragraph in src
+#: overlays/configuration.org:214
+#, no-wrap
+msgid ""
+"handy =\n"
+"  if prev.stdenv.hostPlatform.isDarwin then\n"
+"    prev.handy.overrideAttrs (old: {\n"
+"      checkFlags = (old.checkFlags or [ ]) ++ [\n"
+"        "
+"\"--skip=managers::audio::tests::coreaudio_mute_reads_the_same_switch_as_applescript\"\n"
+"      ];\n"
+"    })\n"
+"  else\n"
+"    prev.handy;"
+msgstr ""
+
+#. type: keyword NAME
+#: overlays/configuration.org:225 overlays/configuration.org:231
 #, no-wrap
 msgid "pre-release"
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:168
+#: overlays/configuration.org:227
 msgid ""
 "Overlay for testing alpha, beta, or pre-release versions of packages before "
 "they land in nixpkgs. Useful for evaluating release candidates, nightly "
@@ -7383,24 +7464,24 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: overlays/configuration.org:174
+#: overlays/configuration.org:233
 #, no-wrap
 msgid "pre-release = final: prev: { };"
 msgstr ""
 
 #. type: keyword NAME
-#: overlays/configuration.org:177 overlays/configuration.org:186
+#: overlays/configuration.org:236 overlays/configuration.org:245
 #, no-wrap
 msgid "patches"
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:179
+#: overlays/configuration.org:238
 msgid "Workarounds that are not suitable for upstream contribution."
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:181
+#: overlays/configuration.org:240
 msgid ""
 "These patches address issues that upstream would likely not accept—either "
 "because they are specific to this configuration (e.g., locale settings), "
@@ -7409,7 +7490,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: overlays/configuration.org:188
+#: overlays/configuration.org:247
 #, no-wrap
 msgid ""
 "patches = final: prev: {\n"
@@ -7419,13 +7500,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: overlays/configuration.org:194 overlays/configuration.org:207
+#: overlays/configuration.org:253 overlays/configuration.org:266
 #, no-wrap
 msgid "gh-dash"
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:196
+#: overlays/configuration.org:255
 msgid ""
 "The preview pane renders incorrectly when =LANG=ja_JP.UTF-8= is set. The "
 "issue stems from gh-dash's terminal width calculation, which miscounts the "
@@ -7434,7 +7515,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:201
+#: overlays/configuration.org:260
 msgid ""
 "Setting =LANG=C.UTF-8= forces ASCII-compatible width calculations while "
 "preserving UTF-8 encoding support, which fixes the rendering issue. We use "
@@ -7443,14 +7524,14 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:205
+#: overlays/configuration.org:264
 msgid ""
 "Reported upstream in "
 "[[https://github.com/dlvhdr/gh-dash/issues/316][dlvhdr/gh-dash#316]]."
 msgstr ""
 
 #. type: paragraph in src
-#: overlays/configuration.org:209
+#: overlays/configuration.org:268
 #, no-wrap
 msgid ""
 "gh-dash =\n"
@@ -7464,18 +7545,18 @@ msgid ""
 msgstr ""
 
 #. type: heading **
-#: overlays/configuration.org:219
+#: overlays/configuration.org:278
 #, no-wrap
 msgid "mkShim"
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:221
+#: overlays/configuration.org:280
 msgid "Shim utility for providing stub implementations of macOS Command Line Tools."
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:223
+#: overlays/configuration.org:282
 msgid ""
 "On darwin systems without Xcode Command Line Tools installed, invoking "
 "commands like =cc= or =python3= triggers an annoying system popup prompting "
@@ -7485,20 +7566,20 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:228
+#: overlays/configuration.org:287
 msgid ""
 "See [[file:../pkgs/mkShim/][pkgs/mkShim]] for the implementation details and "
 "list of shimmed commands."
 msgstr ""
 
 #. type: keyword NAME
-#: overlays/configuration.org:230
+#: overlays/configuration.org:289
 #, no-wrap
 msgid "command-line-tools-shim"
 msgstr ""
 
 #. type: paragraph in src
-#: overlays/configuration.org:232
+#: overlays/configuration.org:291
 #, no-wrap
 msgid "inherit (final.callPackage ../pkgs/mkShim { }) mkShim commandLineToolsShim;"
 msgstr ""
