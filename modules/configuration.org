@@ -6025,9 +6025,9 @@ I benchmarked two servers on an M5 Max: llama.cpp with the official GGUF, and
 [[https://github.com/vllm-project/vllm-metal][vllm-metal]] (vLLM on MLX) with the
 official MLX 4-bit weights. llama.cpp wins a single stream, but its throughput
 stalled at around eight concurrent requests. vllm-metal kept scaling, and once I
-had patched it to run PLaMo 3 and swapped in faster model code (below), it
-reached roughly 1.5 times llama.cpp's peak at sixteen. A page translation is
-exactly that burst, so I took vllm-metal despite the packaging cost.
+had patched it to run PLaMo 3 (below), it reached roughly 1.5 times llama.cpp's
+peak at sixteen. A page translation is exactly that burst, so I took vllm-metal
+despite the packaging cost.
 
 *** The model directory
 
@@ -6039,18 +6039,38 @@ the =modeling_plamo.py= it points to. So the start script assembles a directory
 from both: the MLX weights, the BF16 =auto_map= grafted onto the MLX config, and
 PFN's modeling code.
 
-The MLX model code that PFN ships matches the Hugging Face implementation
-down to its rounding, with hand-written FP32 RMSNorm and RoPE. I swap in MLX's
-fused kernels (=mx.fast.rms_norm=, =mx.fast.rope= fed the precomputed YaRN
-frequencies, and =swiglu=). That raised single-stream mlx-lm from about 145 to
-195 tokens per second, and the RoPE change is what lets vllm-metal batch it. On
-my sixteen test paragraphs, fourteen translations came out identical to PFN's
-code, and the other two changed a word choice. The weights fall under the PLaMo
-Community License, so I keep PFN's file out of this public repository and carry
-only my change as a patch, applied to the downloaded copy.
+The model itself runs on mlx-lm's built-in PLaMo 3 implementation, which already
+uses MLX's fused kernels. The MLX config names PFN's own MLX file through
+=model_file=, and mlx-lm would build the model from that file instead. PFN's
+file matches the Hugging Face implementation down to its rounding, with
+hand-written FP32 RMSNorm and RoPE, and runs noticeably slower. So the script
+drops the key. Against my earlier setup, a copy of PFN's file that I had moved
+onto the fused kernels by hand, the built-in implementation served my sixteen
+test paragraphs at least as fast. The translations came out identical, except
+for one word choice when all sixteen ran at once.
 
-=--trust-remote-code= makes vLLM execute both Python files in that directory.
-Because the revisions are pinned, that code is the code I read.
+=--trust-remote-code= makes vLLM execute PFN's configuration and tokenizer code
+in that directory. Because the revisions are pinned, that code is the code I
+read.
+
+*** Patches
+
+Neither vllm-metal nor mlx-lm runs this model correctly as released, so I patch
+both until the fixes I am sending upstream land in their releases.
+
+vllm-metal swaps each attention module for its paged version, and it only
+recognizes the attribute names that other models use. mlx-lm's PLaMo 3 nests
+its layer list one level deeper, keeps attention under =mixer=, and names its
+head counts and sliding window differently. Most of these mismatches make the
+server crash on the first request. The window name is the dangerous one: when
+vllm-metal misses it, the sliding-window layers attend to the whole context, and
+a prompt longer than 2048 tokens comes back as garbage with no error.
+
+The mlx-lm patch is about speed. PFN's 4-bit weights are BF16, but the
+quantization scales are stored in FP16. MLX promotes that mix to FP32, so every
+layer after the first ran in FP32, and the fused decode kernel, which requires
+matching dtypes, never ran. Casting each projection back, as PFN's own file
+does, took single-stream decode from about 98 to 184 tokens per second.
 
 *** KV cache size
 
@@ -6116,6 +6136,7 @@ this overstates what they need a little.
             '';
           });
           mlx-lm = prev.mlx-lm.overrideAttrs (old: {
+            patches = (old.patches or [ ]) ++ [ ./mlx-lm-plamo3-dtype.patch ];
             nativeBuildInputs =
               old.nativeBuildInputs
               ++ final.resolveBuildSystem {
@@ -6163,10 +6184,9 @@ this overstates what they need a little.
         runtimeInputs = [
           env
           pkgs.jq
-          pkgs.patch
         ];
         text = ''
-          model="''${XDG_DATA_HOME:-$HOME/.local/share}/plamo-translate/${weights.rev}"
+          model="''${XDG_DATA_HOME:-$HOME/.local/share}/plamo-translate/mlx-lm-${weights.rev}"
           if [ ! -e "$model/config.json" ]; then
             weights=$(hf download ${weights.repo} --revision ${weights.rev} --quiet)
             source=$(hf download ${source.repo} --revision ${source.rev} --quiet \
@@ -6176,11 +6196,9 @@ this overstates what they need a little.
             ln -s "$weights"/* "$tmp"/
             rm "$tmp/config.json"
             jq --slurpfile src "$source/config.json" \
-              '.auto_map = $src[0].auto_map | .model_file = "plamo3_fast.py"' \
+              '.auto_map = $src[0].auto_map | del(.model_file)' \
               "$weights/config.json" > "$tmp/config.json"
             cp "$source/modeling_plamo.py" "$tmp"/
-            cp "$weights/modeling_plamo_mlx.py" "$tmp/plamo3_fast.py"
-            patch -d "$tmp" -p1 < ${./plamo3-fast.patch}
             mv "$tmp" "$model"
           fi
           exec vllm serve "$model" \

@@ -40,6 +40,7 @@
             '';
           });
           mlx-lm = prev.mlx-lm.overrideAttrs (old: {
+            patches = (old.patches or [ ]) ++ [ ./mlx-lm-plamo3-dtype.patch ];
             nativeBuildInputs =
               old.nativeBuildInputs
               ++ final.resolveBuildSystem {
@@ -87,10 +88,9 @@
         runtimeInputs = [
           env
           pkgs.jq
-          pkgs.patch
         ];
         text = ''
-          model="''${XDG_DATA_HOME:-$HOME/.local/share}/plamo-translate/${weights.rev}"
+          model="''${XDG_DATA_HOME:-$HOME/.local/share}/plamo-translate/mlx-lm-${weights.rev}"
           if [ ! -e "$model/config.json" ]; then
             weights=$(hf download ${weights.repo} --revision ${weights.rev} --quiet)
             source=$(hf download ${source.repo} --revision ${source.rev} --quiet \
@@ -100,11 +100,9 @@
             ln -s "$weights"/* "$tmp"/
             rm "$tmp/config.json"
             jq --slurpfile src "$source/config.json" \
-              '.auto_map = $src[0].auto_map | .model_file = "plamo3_fast.py"' \
+              '.auto_map = $src[0].auto_map | del(.model_file)' \
               "$weights/config.json" > "$tmp/config.json"
             cp "$source/modeling_plamo.py" "$tmp"/
-            cp "$weights/modeling_plamo_mlx.py" "$tmp/plamo3_fast.py"
-            patch -d "$tmp" -p1 < ${./plamo3-fast.patch}
             mv "$tmp" "$model"
           fi
           exec vllm serve "$model" \

@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"POT-Creation-Date: 2026-12-14 19:00+0900\n"
+"POT-Creation-Date: 2026-12-15 09:24+0900\n"
 "PO-Revision-Date: 2026-03-01 14:13+0900\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -441,7 +441,7 @@ msgstr ""
 #: configuration.org:73 modules/features/editor/emacs/init.org:702
 #: modules/configuration.org:80 modules/configuration.org:466
 #: modules/configuration.org:779 modules/configuration.org:4248
-#: modules/configuration.org:6726
+#: modules/configuration.org:6744
 #, no-wrap
 msgid "Configuration"
 msgstr "設定"
@@ -4191,7 +4191,7 @@ msgid "(setq my/nix-exec-path exec-path)"
 msgstr ""
 
 #. type: heading *
-#: modules/features/editor/emacs/init.org:93 modules/configuration.org:6683
+#: modules/features/editor/emacs/init.org:93 modules/configuration.org:6701
 #, no-wrap
 msgid "Darwin"
 msgstr "Darwin"
@@ -7961,7 +7961,7 @@ msgstr "home-manager"
 #. type: heading ***
 #: modules/configuration.org:64 modules/configuration.org:366
 #: modules/configuration.org:738 modules/configuration.org:3268
-#: modules/configuration.org:4618 modules/configuration.org:6713
+#: modules/configuration.org:4618 modules/configuration.org:6731
 #, no-wrap
 msgid "Options"
 msgstr "オプション"
@@ -18318,10 +18318,9 @@ msgid ""
 "and [[https://github.com/vllm-project/vllm-metal][vllm-metal]] (vLLM on MLX) "
 "with the official MLX 4-bit weights. llama.cpp wins a single stream, but its "
 "throughput stalled at around eight concurrent requests. vllm-metal kept "
-"scaling, and once I had patched it to run PLaMo 3 and swapped in faster "
-"model code (below), it reached roughly 1.5 times llama.cpp's peak at "
-"sixteen. A page translation is exactly that burst, so I took vllm-metal "
-"despite the packaging cost."
+"scaling, and once I had patched it to run PLaMo 3 (below), it reached "
+"roughly 1.5 times llama.cpp's peak at sixteen. A page translation is exactly "
+"that burst, so I took vllm-metal despite the packaging cost."
 msgstr ""
 
 #. type: heading ***
@@ -18345,33 +18344,71 @@ msgstr ""
 #. type: paragraph
 #: modules/configuration.org:6042
 msgid ""
-"The MLX model code that PFN ships matches the Hugging Face implementation "
-"down to its rounding, with hand-written FP32 RMSNorm and RoPE. I swap in "
-"MLX's fused kernels (=mx.fast.rms_norm=, =mx.fast.rope= fed the precomputed "
-"YaRN frequencies, and =swiglu=). That raised single-stream mlx-lm from about "
-"145 to 195 tokens per second, and the RoPE change is what lets vllm-metal "
-"batch it. On my sixteen test paragraphs, fourteen translations came out "
-"identical to PFN's code, and the other two changed a word choice. The "
-"weights fall under the PLaMo Community License, so I keep PFN's file out of "
-"this public repository and carry only my change as a patch, applied to the "
-"downloaded copy."
+"The model itself runs on mlx-lm's built-in PLaMo 3 implementation, which "
+"already uses MLX's fused kernels. The MLX config names PFN's own MLX file "
+"through =model_file=, and mlx-lm would build the model from that file "
+"instead. PFN's file matches the Hugging Face implementation down to its "
+"rounding, with hand-written FP32 RMSNorm and RoPE, and runs noticeably "
+"slower. So the script drops the key. Against my earlier setup, a copy of "
+"PFN's file that I had moved onto the fused kernels by hand, the built-in "
+"implementation served my sixteen test paragraphs at least as fast. The "
+"translations came out identical, except for one word choice when all sixteen "
+"ran at once."
 msgstr ""
 
 #. type: paragraph
 #: modules/configuration.org:6052
 msgid ""
-"=--trust-remote-code= makes vLLM execute both Python files in that "
-"directory.  Because the revisions are pinned, that code is the code I read."
+"=--trust-remote-code= makes vLLM execute PFN's configuration and tokenizer "
+"code in that directory. Because the revisions are pinned, that code is the "
+"code I read."
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:6055
+#: modules/configuration.org:6056
+#, no-wrap
+msgid "Patches"
+msgstr ""
+
+#. type: paragraph
+#: modules/configuration.org:6058
+msgid ""
+"Neither vllm-metal nor mlx-lm runs this model correctly as released, so I "
+"patch both until the fixes I am sending upstream land in their releases."
+msgstr ""
+
+#. type: paragraph
+#: modules/configuration.org:6061
+msgid ""
+"vllm-metal swaps each attention module for its paged version, and it only "
+"recognizes the attribute names that other models use. mlx-lm's PLaMo 3 nests "
+"its layer list one level deeper, keeps attention under =mixer=, and names "
+"its head counts and sliding window differently. Most of these mismatches "
+"make the server crash on the first request. The window name is the dangerous "
+"one: when vllm-metal misses it, the sliding-window layers attend to the "
+"whole context, and a prompt longer than 2048 tokens comes back as garbage "
+"with no error."
+msgstr ""
+
+#. type: paragraph
+#: modules/configuration.org:6069
+msgid ""
+"The mlx-lm patch is about speed. PFN's 4-bit weights are BF16, but the "
+"quantization scales are stored in FP16. MLX promotes that mix to FP32, so "
+"every layer after the first ran in FP32, and the fused decode kernel, which "
+"requires matching dtypes, never ran. Casting each projection back, as PFN's "
+"own file does, took single-stream decode from about 98 to 184 tokens per "
+"second."
+msgstr ""
+
+#. type: heading ***
+#: modules/configuration.org:6075
 #, no-wrap
 msgid "KV cache size"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6057
+#: modules/configuration.org:6077
 msgid ""
 "Left to itself, vllm-metal sizes the KV cache as a fraction of all Metal "
 "memory, and on this 128 GB machine that reserved 94 GiB for a 2B model. The "
@@ -18384,7 +18421,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6066
+#: modules/configuration.org:6086
 msgid ""
 "So I give the budget in bytes, from what the scheduler can actually hold: "
 "=maxNumSeqs= requests of =maxModelLen= tokens. Each of PLaMo 3's 24 layers "
@@ -18394,14 +18431,14 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:6072
+#: modules/configuration.org:6092
 #, fuzzy, no-wrap
 #| msgid "Modules"
 msgid "Module"
 msgstr "モジュール"
 
 #. type: paragraph in src
-#: modules/configuration.org:6080
+#: modules/configuration.org:6100
 #, no-wrap
 msgid ""
 "{ inputs, ... }:\n"
@@ -18418,19 +18455,19 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6092
+#: modules/configuration.org:6112
 #, no-wrap
 msgid "inherit (inputs.pyproject-build-systems.inputs) pyproject-nix uv2nix;"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6094
+#: modules/configuration.org:6114
 #, no-wrap
 msgid "workspace = uv2nix.lib.workspace.loadWorkspace { workspaceRoot = ./.; };"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6096
+#: modules/configuration.org:6116
 #, no-wrap
 msgid ""
 "fixups =\n"
@@ -18456,6 +18493,7 @@ msgid ""
 "      '';\n"
 "    });\n"
 "    mlx-lm = prev.mlx-lm.overrideAttrs (old: {\n"
+"      patches = (old.patches or [ ]) ++ [ ./mlx-lm-plamo3-dtype.patch ];\n"
 "      nativeBuildInputs =\n"
 "        old.nativeBuildInputs\n"
 "        ++ final.resolveBuildSystem {\n"
@@ -18476,7 +18514,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6137
+#: modules/configuration.org:6158
 #, no-wrap
 msgid ""
 "pythonSet =\n"
@@ -18491,13 +18529,13 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6147
+#: modules/configuration.org:6168
 #, no-wrap
 msgid "env = pythonSet.mkVirtualEnv \"plamo-translate-env\" workspace.deps.default;"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6149
+#: modules/configuration.org:6170
 #, no-wrap
 msgid ""
 "weights = {\n"
@@ -18511,7 +18549,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6158
+#: modules/configuration.org:6179
 #, no-wrap
 msgid ""
 "maxModelLen = 4096;\n"
@@ -18519,7 +18557,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6161
+#: modules/configuration.org:6182
 #, no-wrap
 msgid ""
 "serve = pkgs.writeShellApplication {\n"
@@ -18527,10 +18565,9 @@ msgid ""
 "  runtimeInputs = [\n"
 "    env\n"
 "    pkgs.jq\n"
-"    pkgs.patch\n"
 "  ];\n"
 "  text = ''\n"
-"    model=\"''${XDG_DATA_HOME:-$HOME/.local/share}/plamo-translate/${weights.rev}\"\n"
+"    model=\"''${XDG_DATA_HOME:-$HOME/.local/share}/plamo-translate/mlx-lm-${weights.rev}\"\n"
 "    if [ ! -e \"$model/config.json\" ]; then\n"
 "      weights=$(hf download ${weights.repo} --revision ${weights.rev} --quiet)\n"
 "      source=$(hf download ${source.repo} --revision ${source.rev} --quiet \\\n"
@@ -18540,11 +18577,9 @@ msgid ""
 "      ln -s \"$weights\"/* \"$tmp\"/\n"
 "      rm \"$tmp/config.json\"\n"
 "      jq --slurpfile src \"$source/config.json\" \\\n"
-"        '.auto_map = $src[0].auto_map | .model_file = \"plamo3_fast.py\"' \\\n"
+"        '.auto_map = $src[0].auto_map | del(.model_file)' \\\n"
 "        \"$weights/config.json\" > \"$tmp/config.json\"\n"
 "      cp \"$source/modeling_plamo.py\" \"$tmp\"/\n"
-"      cp \"$weights/modeling_plamo_mlx.py\" \"$tmp/plamo3_fast.py\"\n"
-"      patch -d \"$tmp\" -p1 < ${./plamo3-fast.patch}\n"
 "      mv \"$tmp\" \"$model\"\n"
 "    fi\n"
 "    exec vllm serve \"$model\" \\\n"
@@ -18560,7 +18595,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6197
+#: modules/configuration.org:6215
 #, no-wrap
 msgid ""
 "  log = \"${config.home.homeDirectory}/Library/Logs/plamo-translate.log\";\n"
@@ -18584,7 +18619,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6216
+#: modules/configuration.org:6234
 #, no-wrap
 msgid ""
 "config = lib.mkIf cfg.enable {\n"
@@ -18597,7 +18632,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6224
+#: modules/configuration.org:6242
 #, no-wrap
 msgid ""
 "        launchd.agents.plamo-translate = {\n"
@@ -18622,19 +18657,19 @@ msgid ""
 msgstr ""
 
 #. type: heading *
-#: modules/configuration.org:6245
+#: modules/configuration.org:6263
 #, no-wrap
 msgid "Launcher"
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:6247
+#: modules/configuration.org:6265
 #, no-wrap
 msgid "Vicinae"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6249
+#: modules/configuration.org:6267
 msgid ""
 "[[https://github.com/vicinae/vicinae][Vicinae]] is a cross-platform launcher "
 "for Linux and macOS, designed to run extensions from Raycast, the popular "
@@ -18643,14 +18678,14 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6254
+#: modules/configuration.org:6272
 msgid ""
 "On macOS I disable [[*Spotlight][Spotlight]] in favor of Vicinae, as "
 "described later."
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6263
+#: modules/configuration.org:6281
 #, no-wrap
 msgid ""
 "{ inputs, ... }:\n"
@@ -18667,13 +18702,13 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6275
+#: modules/configuration.org:6293
 #, no-wrap
 msgid "options.my.programs.vicinae.enable = lib.mkEnableOption \"vicinae launcher\";"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6277
+#: modules/configuration.org:6295
 #, no-wrap
 msgid ""
 "      config = lib.mkIf config.my.programs.vicinae.enable {\n"
@@ -18698,20 +18733,20 @@ msgid ""
 msgstr ""
 
 #. type: heading *
-#: modules/configuration.org:6298
+#: modules/configuration.org:6316
 #, fuzzy, no-wrap
 #| msgid "terminal"
 msgid "Terminal"
 msgstr "ターミナル"
 
 #. type: heading **
-#: modules/configuration.org:6300
+#: modules/configuration.org:6318
 #, no-wrap
 msgid "Felis"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6302
+#: modules/configuration.org:6320
 msgid ""
 "[[https://git.natsukium.com/natsukium/felis][felis]] is a daemon/client "
 "terminal with session persistence across hosts. The system module installs "
@@ -18720,7 +18755,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6307
+#: modules/configuration.org:6325
 msgid ""
 "[[https://github.com/yuru7/moralerspace][Moralerspace]] ships its styles "
 "(Neon, Xenon, Radon, Krypton) as separate font families rather than weights "
@@ -18730,7 +18765,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6318
+#: modules/configuration.org:6336
 #, no-wrap
 msgid ""
 "{ inputs, ... }:\n"
@@ -18747,7 +18782,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6330
+#: modules/configuration.org:6348
 #, no-wrap
 msgid ""
 "      config = lib.mkIf config.my.programs.felis.enable {\n"
@@ -18763,7 +18798,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6341
+#: modules/configuration.org:6359
 #, no-wrap
 msgid ""
 "flake.modules.homeManager.felis =\n"
@@ -18786,13 +18821,13 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6359
+#: modules/configuration.org:6377
 #, no-wrap
 msgid "<<felis-helpers>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6361
+#: modules/configuration.org:6379
 #, no-wrap
 msgid ""
 "  moralerspace = flavor: \"Moralerspace ${flavor} HW\";\n"
@@ -18811,13 +18846,13 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6375
+#: modules/configuration.org:6393
 #, no-wrap
 msgid "options.my.programs.felis.enable = lib.mkEnableOption \"felis\";"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6377
+#: modules/configuration.org:6395
 #, no-wrap
 msgid ""
 "config = lib.mkIf config.my.programs.felis.enable {\n"
@@ -18825,7 +18860,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6380
+#: modules/configuration.org:6398
 #, no-wrap
 msgid ""
 "home.packages = [\n"
@@ -18835,7 +18870,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6385
+#: modules/configuration.org:6403
 #, no-wrap
 msgid ""
 "programs.felis = {\n"
@@ -18845,7 +18880,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6390
+#: modules/configuration.org:6408
 #, no-wrap
 msgid ""
 "settings = {\n"
@@ -18860,7 +18895,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6400
+#: modules/configuration.org:6418
 #, no-wrap
 msgid ""
 "theme = {\n"
@@ -18897,7 +18932,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6432
+#: modules/configuration.org:6450
 #, no-wrap
 msgid ""
 "window = {\n"
@@ -18907,7 +18942,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6437
+#: modules/configuration.org:6455
 #, no-wrap
 msgid ""
 "keymap = {\n"
@@ -18962,7 +18997,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6490
+#: modules/configuration.org:6508
 #, no-wrap
 msgid ""
 "            mouse.scroll_multiplier = 5.0;\n"
@@ -18974,13 +19009,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:6498
+#: modules/configuration.org:6516
 #, no-wrap
 msgid "Session and hint helpers"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6500
+#: modules/configuration.org:6518
 msgid ""
 "The built-in =switch_session= binding only steps one session at a time, and "
 "the built-in search (=Ctrl+Shift+f=) only searches the focused session.  "
@@ -18991,7 +19026,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6507
+#: modules/configuration.org:6525
 msgid ""
 "felis makes only OSC 8 hyperlinks clickable, leaving plain-text URLs and "
 "paths in terminal output to external tools via =pipe=. =felis-hints= "
@@ -19004,103 +19039,103 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:6515
+#: modules/configuration.org:6533
 #, no-wrap
 msgid "felis-helpers"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6517
+#: modules/configuration.org:6535
 #, no-wrap
 msgid "opener = if pkgs.stdenv.hostPlatform.isDarwin then \"open\" else \"xdg-open\";"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6524
+#: modules/configuration.org:6542
 #, no-wrap
 msgid "jq -r --arg mode \"''${1:-all}\" '"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6526
+#: modules/configuration.org:6544
 #, no-wrap
 msgid "select(.exited != true)"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6527
+#: modules/configuration.org:6545
 #, no-wrap
 msgid "([.program_status[]?.state]) as $states"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6528
+#: modules/configuration.org:6546
 #, no-wrap
 msgid "([\"blocked\", \"error\", \"working\", \"done\", \"idle\"]"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6529
+#: modules/configuration.org:6547
 #, no-wrap
 msgid "map(select(. as $s"
 msgstr ""
 
 #. type: cell column 1
-#: modules/configuration.org:6529
+#: modules/configuration.org:6547
 #, no-wrap
 msgid "$states"
 msgstr ""
 
 #. type: cell column 2
-#: modules/configuration.org:6529
+#: modules/configuration.org:6547
 #, no-wrap
 msgid "index($s)))"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6530
+#: modules/configuration.org:6548
 #, no-wrap
 msgid "first // \"-\") as $status"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6531
+#: modules/configuration.org:6549
 #, no-wrap
 msgid "select($mode != \"waiting\""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6533
+#: modules/configuration.org:6551
 #, no-wrap
 msgid "["
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6538
+#: modules/configuration.org:6556
 #, no-wrap
 msgid "if . == \"\" then \"-\""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6540
+#: modules/configuration.org:6558
 #, no-wrap
 msgid "split(\"/\")"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6541
+#: modules/configuration.org:6559
 #, no-wrap
 msgid "last"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6547
+#: modules/configuration.org:6565
 #, no-wrap
 msgid "@tsv'"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6521
+#: modules/configuration.org:6539
 #, no-wrap
 msgid ""
 "roster = ''\n"
@@ -19123,7 +19158,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6551
+#: modules/configuration.org:6569
 #, no-wrap
 msgid ""
 "felis-switch = pkgs.writeShellApplication {\n"
@@ -19141,7 +19176,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6566
+#: modules/configuration.org:6584
 #, no-wrap
 msgid ""
 "if [ \"''${1:-}\" = --list ]; then\n"
@@ -19151,7 +19186,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6571
+#: modules/configuration.org:6589
 #, no-wrap
 msgid ""
 "list=$(candidates all)\n"
@@ -19162,13 +19197,13 @@ msgid ""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6581
+#: modules/configuration.org:6599
 #, no-wrap
 msgid "fzf --ansi \\"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6577
+#: modules/configuration.org:6595
 #, no-wrap
 msgid ""
 "self=$(printf %q \"$0\")\n"
@@ -19188,7 +19223,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6594
+#: modules/configuration.org:6612
 #, no-wrap
 msgid ""
 "    id=''${selection%%$'\\t'*}\n"
@@ -19198,25 +19233,25 @@ msgid ""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6611
+#: modules/configuration.org:6629
 #, no-wrap
 msgid "awk -F'\\t' 'NF {print $1}' \\"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6612
+#: modules/configuration.org:6630
 #, no-wrap
 msgid "while read -r id; do"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6614
+#: modules/configuration.org:6632
 #, no-wrap
 msgid "awk -v id=\"$id\" 'NF {print id\"\\t\"$0}'"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6599
+#: modules/configuration.org:6617
 #, no-wrap
 msgid ""
 "felis-grep = pkgs.writeShellApplication {\n"
@@ -19241,13 +19276,13 @@ msgid ""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6624
+#: modules/configuration.org:6642
 #, no-wrap
 msgid "fzf --delimiter='\\t' --with-nth=2.. --prompt='grep scrollback> '"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6622
+#: modules/configuration.org:6640
 #, no-wrap
 msgid ""
 "selection=$(\n"
@@ -19256,7 +19291,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6627
+#: modules/configuration.org:6645
 #, no-wrap
 msgid ""
 "    id=$(printf '%s' \"$selection\" | awk -F'\\t' '{print $1; exit}')\n"
@@ -19266,7 +19301,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6634
+#: modules/configuration.org:6652
 #, no-wrap
 msgid ""
 "felis-hints = pkgs.writeShellApplication {\n"
@@ -19294,19 +19329,19 @@ msgid ""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6670
+#: modules/configuration.org:6688
 #, no-wrap
 msgid "sed 's/^nix log //' \\"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6671
+#: modules/configuration.org:6689
 #, no-wrap
 msgid "awk '!seen[$0]++'"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6658
+#: modules/configuration.org:6676
 #, no-wrap
 msgid ""
 "felis-nix-log = pkgs.writeShellApplication {\n"
@@ -19333,13 +19368,13 @@ msgid ""
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:6685
+#: modules/configuration.org:6703
 #, no-wrap
 msgid "Spotlight"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6687
+#: modules/configuration.org:6705
 msgid ""
 "I don't use Spotlight search, yet its indexer (=mdworker=) keeps consuming "
 "CPU, disk I/O, and disk space in the background, so I turn indexing off by "
@@ -19349,7 +19384,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6698
+#: modules/configuration.org:6716
 #, no-wrap
 msgid ""
 "{ ... }:\n"
@@ -19364,7 +19399,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6708
+#: modules/configuration.org:6726
 #, no-wrap
 msgid ""
 "      <<spotlight-config>>\n"
@@ -19373,13 +19408,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:6715
+#: modules/configuration.org:6733
 #, no-wrap
 msgid "spotlight-options"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6717
+#: modules/configuration.org:6735
 #, no-wrap
 msgid ""
 "options.my.services.spotlight = {\n"
@@ -19392,7 +19427,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6728
+#: modules/configuration.org:6746
 msgid ""
 "=mdutil= targets all volumes with =-a= rather than just =/=: modern macOS "
 "splits the boot disk into a read-only System volume (=/=) and a writable "
@@ -19402,13 +19437,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:6733
+#: modules/configuration.org:6751
 #, no-wrap
 msgid "spotlight-config"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6735
+#: modules/configuration.org:6753
 #, no-wrap
 msgid ""
 "config = {\n"
