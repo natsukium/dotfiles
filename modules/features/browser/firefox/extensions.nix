@@ -19,6 +19,7 @@
     ++ (with pkgs.my-firefox-addons; [
       adguard-adblocker
       calilay
+      in-situ-translator
       kiseppe-price-chart-kindle
     ]);
 }
