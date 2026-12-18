@@ -3,10 +3,12 @@ import ../../lib/mkProfile.nix { inherit lib; } {
   name = "development";
 
   system = {
+    my.nix.iets.enable = lib.mkDefault true;
     my.services.otel-collector.enable = lib.mkDefault true;
   };
 
   home = {
+    my.nix.iets.enable = lib.mkDefault true;
     my.programs.mcp.enable = lib.mkDefault true;
     my.programs.claude-code.enable = lib.mkDefault true;
     my.programs.antigravity-cli.enable = lib.mkDefault true;
