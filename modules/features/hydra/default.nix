@@ -131,9 +131,7 @@ let
           };
         };
 
-        services.hydra-dev.extraConfig = ''
-          queue_runner_endpoint = http://localhost:${toString cfg.restPort}
-        '';
+        services.hydra-dev.settings.queue_runner_endpoint = "http://localhost:${toString cfg.restPort}";
       };
     };
 in
