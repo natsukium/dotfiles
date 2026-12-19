@@ -120,8 +120,8 @@
       # answers paperless-gpt's requests to the loopback address with 400.
       PAPERLESS_ALLOWED_HOSTS = "paperless.home.natsukium.com,127.0.0.1,localhost";
       PAPERLESS_OCR_LANGUAGE = "jpn+eng";
-      # Without a format both the media directory and the export name files
-      # by database id, which leaves the Google Drive copy unreadable.
+      # Without a format the media directory names files by database id,
+      # which leaves the Google Drive copy unreadable.
       PAPERLESS_FILENAME_FORMAT = "{{ created_year }}/{{ correspondent }}/{{ title }}";
     };
     # Deriving the list from PAPERLESS_OCR_LANGUAGE would rebuild tesseract,
@@ -129,20 +129,35 @@
     tesseractLanguages = null;
     # The export holds the originals and a manifest of the database, which is
     # all document_importer needs to rebuild the instance.
-    exporter = {
-      enable = true;
-      settings.use-filename-format = true;
-    };
+    exporter.enable = true;
   };
 
   my.services.restic.backups.paperless.paths = [ config.services.paperless.exporter.directory ];
 
-  # The PDFs also go to Google Drive, so I can open them from a phone and
-  # still have them if both manyara and the R2 account are lost. The sync
-  # mirrors deletions; history lives in restic and in the Drive trash.
-  systemd.services.paperless-exporter.unitConfig.OnSuccess = [ "paperless-gdrive.service" ];
+  # The originals are mirrored to Google Drive so that Drive search finds
+  # them. Only the originals go: the archive copies would make every hit
+  # appear twice, and their text layer is Tesseract's misreading of
+  # photographed Japanese, which Drive would index instead of running its
+  # own OCR. The sync mirrors deletions and renames.
+  #
+  # Paperless creates the originals directory only with its first document,
+  # and rclone fails on a missing source.
+  systemd.tmpfiles.settings.paperless-gdrive =
+    let
+      dir = {
+        d = {
+          inherit (config.services.paperless) user group;
+          mode = "0750";
+        };
+      };
+    in
+    {
+      "${config.services.paperless.mediaDir}/documents" = dir;
+      "${config.services.paperless.mediaDir}/documents/originals" = dir;
+    };
 
   systemd.services.paperless-gdrive = {
+    startAt = "hourly";
     serviceConfig = {
       Type = "oneshot";
       User = config.services.paperless.user;
@@ -157,8 +172,7 @@
       install -m 600 "$CREDENTIALS_DIRECTORY/rclone.conf" "$RUNTIME_DIRECTORY/rclone.conf"
       ${lib.getExe pkgs.rclone} sync \
         --config "$RUNTIME_DIRECTORY/rclone.conf" \
-        --exclude '*-thumbnail.webp' \
-        ${config.services.paperless.exporter.directory} gdrive:paperless
+        ${config.services.paperless.mediaDir}/documents/originals gdrive:paperless
     '';
   };
 
