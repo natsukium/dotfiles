@@ -121,8 +121,12 @@
       PAPERLESS_ALLOWED_HOSTS = "paperless.home.natsukium.com,127.0.0.1,localhost";
       PAPERLESS_OCR_LANGUAGE = "jpn+eng";
       # Without a format the media directory names files by database id,
-      # which leaves the Google Drive copy unreadable.
-      PAPERLESS_FILENAME_FORMAT = "{{ created_year }}/{{ correspondent }}/{{ title }}";
+      # which leaves the Google Drive copy unreadable. The leading date makes
+      # Drive list a year in order. paperless-gpt falls back to the
+      # processing day for an undated document, which reads as the day it
+      # arrived.
+      PAPERLESS_FILENAME_FORMAT = "{{ created_year }}/{{ created }}_{{ correspondent }}_{{ title }}";
+      PAPERLESS_FILENAME_FORMAT_REMOVE_NONE = true;
     };
     # Deriving the list from PAPERLESS_OCR_LANGUAGE would rebuild tesseract,
     # ocrmypdf and paperless-ngx locally instead of fetching them from the cache.
