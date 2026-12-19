@@ -6,6 +6,20 @@
 }:
 let
   hmCfg = config.home-manager.users.${config.my.username};
+
+  # No llama.cpp release supports NemoChonk or Glimmer 1.5 vision yet; only
+  # those models take this build, so Gemma keeps the cached llama-cpp. Drop
+  # once a release lands.
+  llama-cpp-unstable = pkgs.llama-cpp.overrideAttrs {
+    version = "1.2.0-unstable-2026-12-18";
+    src = pkgs.fetchFromGitHub {
+      owner = "ggml-org";
+      repo = "llama.cpp";
+      rev = "e922afc6eaafefa3aafe1ef5a806643171b46841";
+      hash = "sha256-Anq+MY38LK85m4GODvBt9totUoLRrk6p5OsDhXQ0aMM=";
+    };
+    npmDepsHash = "sha256-DTRhawes52okfj8z8F5fhrU7KeAOUoxyAcb1xaaRyiw=";
+  };
 in
 {
   imports = [
@@ -112,6 +126,90 @@ in
           ''{"enable_thinking":false}''
           "--reasoning-budget"
           "0"
+        ];
+      # The coding models below run with --offline. With -hf alone, llama.cpp
+      # fetches whatever the repository holds now, and a re-upload turns the
+      # next start into a download of tens of gigabytes that llama-swap's
+      # two-minute health check kills. Their files are downloaded and copied
+      # into llama-swap's cache by hand instead.
+      #
+      # Mistral 5 Nano, with the 400k context Claude Code works within rather
+      # than the model's 1M. Weights and KV cache hold about 62 GB while
+      # loaded, so it unloads after ten idle minutes.
+      models.mistral-5-nano.ttl = 600;
+      models.mistral-5-nano.cmd =
+        "${lib.getExe' llama-cpp-unstable "llama-server"} --port \${PORT} "
+        + lib.escapeShellArgs [
+          "-hf"
+          "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF:MXFP4"
+          "--offline"
+          "--spec-type"
+          "draft-mtp"
+          "-ngl"
+          "999"
+          "-c"
+          "409600"
+          "-np"
+          "1"
+          "--jinja"
+          "--temp"
+          "1.0"
+          "--top-p"
+          "1.0"
+          "--min-p"
+          "0.005"
+        ];
+      # Meta's own INT4 build of Muse Glimmer 1.5, trained for 4-bit weights
+      # through quantization-aware distillation, with its DFlash-2 drafter.
+      models.muse-glimmer-1-5.ttl = 600;
+      models.muse-glimmer-1-5.cmd =
+        "${lib.getExe' llama-cpp-unstable "llama-server"} --port \${PORT} "
+        + lib.escapeShellArgs [
+          "-hf"
+          "meta-models/Muse-Glimmer-1.5-30B-GGUF:Q4_K"
+          "--offline"
+          "--spec-type"
+          "draft-dflash2"
+          "-ngl"
+          "999"
+          "-c"
+          "409600"
+          "-np"
+          "1"
+          "--jinja"
+          "--temp"
+          "1.0"
+          "--top-p"
+          "0.95"
+          "--top-k"
+          "64"
+        ];
+      # Qwen4 35B-A3B: 3B active parameters make it the fastest of the coding
+      # models. Q8_0, since memory is not what limits a model this size.
+      models.qwen4-35b-a3b.ttl = 600;
+      models.qwen4-35b-a3b.cmd =
+        "${lib.getExe' llama-cpp-unstable "llama-server"} --port \${PORT} "
+        + lib.escapeShellArgs [
+          "-hf"
+          "ggml-org/Qwen4-35B-A3B-GGUF:Q8_0"
+          "--offline"
+          "--spec-type"
+          "draft-mtp"
+          "-ngl"
+          "999"
+          "-c"
+          "409600"
+          "-np"
+          "1"
+          "--jinja"
+          "--temp"
+          "1.0"
+          "--top-p"
+          "0.95"
+          "--top-k"
+          "20"
+          "--min-p"
+          "0.0"
         ];
       # PLaMo stays a launchd agent of its own because its vllm-metal
       # environment lives in home-manager; llama-swap only routes to it.
