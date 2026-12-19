@@ -134,6 +134,15 @@
 
   my.devices.audio.at2040.enable = true;
 
+  # Full-speed devices behind the LG monitor's KVM hubs fail to enumerate about
+  # two seconds after the hubs attach, which matches the autosuspend delay.
+  # Once that happens this xHCI refuses every later full-speed device until it
+  # is rebound, so the hubs are kept awake.
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="05e3", ATTR{idProduct}=="0608", TEST=="power/control", ATTR{power/control}="on"
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="043e", ATTR{idProduct}=="9c04", TEST=="power/control", ATTR{power/control}="on"
+  '';
+
   services.pipewire.wireplumber.extraConfig = {
     "51-alsa-default" = {
       "monitor.alsa.rules" = [
