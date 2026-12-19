@@ -120,6 +120,9 @@
       # answers paperless-gpt's requests to the loopback address with 400.
       PAPERLESS_ALLOWED_HOSTS = "paperless.home.natsukium.com,127.0.0.1,localhost";
       PAPERLESS_OCR_LANGUAGE = "jpn+eng";
+      # Without a format the media directory names files by database id,
+      # which leaves the Google Drive copy unreadable.
+      PAPERLESS_FILENAME_FORMAT = "{{ created_year }}/{{ correspondent }}/{{ title }}";
     };
     # Deriving the list from PAPERLESS_OCR_LANGUAGE would rebuild tesseract,
     # ocrmypdf and paperless-ngx locally instead of fetching them from the cache.
@@ -131,6 +134,48 @@
 
   my.services.restic.backups.paperless.paths = [ config.services.paperless.exporter.directory ];
 
+  # The originals are mirrored to Google Drive so that Drive search finds
+  # them. Only the originals go: the archive copies would make every hit
+  # appear twice, and their text layer is Tesseract's misreading of
+  # photographed Japanese, which Drive would index instead of running its
+  # own OCR. The sync mirrors deletions and renames.
+  #
+  # Paperless creates the originals directory only with its first document,
+  # and rclone fails on a missing source.
+  systemd.tmpfiles.settings.paperless-gdrive =
+    let
+      dir = {
+        d = {
+          inherit (config.services.paperless) user group;
+          mode = "0750";
+        };
+      };
+    in
+    {
+      "${config.services.paperless.mediaDir}/documents" = dir;
+      "${config.services.paperless.mediaDir}/documents/originals" = dir;
+    };
+
+  systemd.services.paperless-gdrive = {
+    startAt = "hourly";
+    serviceConfig = {
+      Type = "oneshot";
+      User = config.services.paperless.user;
+      Group = config.services.paperless.group;
+      LoadCredential = "rclone.conf:${config.sops.secrets."paperless/gdrive-rclone-config".path}";
+      RuntimeDirectory = "paperless-gdrive";
+    };
+    # rclone writes each refreshed access token back into its config, which
+    # the read-only credential would refuse. A throwaway copy absorbs it,
+    # and the refresh token in sops stays valid.
+    script = ''
+      install -m 600 "$CREDENTIALS_DIRECTORY/rclone.conf" "$RUNTIME_DIRECTORY/rclone.conf"
+      ${lib.getExe pkgs.rclone} sync \
+        --config "$RUNTIME_DIRECTORY/rclone.conf" \
+        ${config.services.paperless.mediaDir}/documents/originals gdrive:paperless
+    '';
+  };
+
   services.caddy.virtualHosts."http://paperless.home.natsukium.com".extraConfig = ''
     reverse_proxy localhost:${toString config.services.paperless.port}
   '';
@@ -139,6 +184,17 @@
     sopsFile = ./paperless.yaml;
     owner = config.services.paperless.user;
   };
+
+  # A whole rclone.conf for the `gdrive` remote. The OAuth client is the
+  # Desktop client of GCP project paperless-gdrive-072b40, published to
+  # production so the refresh token does not lapse after seven days. To
+  # reissue:
+  #
+  #   rclone config create gdrive drive client_id=<id> client_secret=<secret> \
+  #     scope=drive.file --config ./rclone.conf
+  #   sops set hosts/nixos/manyara/paperless.yaml \
+  #     '["paperless"]["gdrive-rclone-config"]' "$(jq -Rs . < rclone.conf)"
+  sops.secrets."paperless/gdrive-rclone-config".sopsFile = ./paperless.yaml;
 
   # Tesseract misreads much of a photographed Japanese document, so
   # paperless-gpt re-OCRs it with a vision model. manyara has no GPU, so it
