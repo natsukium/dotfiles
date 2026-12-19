@@ -180,25 +180,26 @@
   sops.secrets."paperless/gdrive-rclone-config".sopsFile = ./paperless.yaml;
 
   # Tesseract misreads much of a photographed Japanese document, so
-  # paperless-gpt re-OCRs it with a vision model. manyara has no GPU; the model
-  # runs on kilimanjaro's ollama over the tailnet, and OCR waits while that
-  # desktop is off.
+  # paperless-gpt re-OCRs it with a vision model. manyara has no GPU, so it
+  # uses the Gemma 4 31B that the work host already serves behind
+  # llm.home.natsukium.com. OCR waits while that host is asleep.
   services.paperless-gpt = {
     enable = true;
     port = 28982;
     settings = {
       PAPERLESS_BASE_URL = "http://127.0.0.1:${toString config.services.paperless.port}";
       PAPERLESS_PUBLIC_URL = config.services.paperless.settings.PAPERLESS_URL;
-      # The work host's 31B does not fit in the RTX 3080's 12 GB and generates
-      # about 5 tokens a second. 12B stays on the GPU at about 75, so a page
-      # takes seconds instead of minutes.
-      LLM_PROVIDER = "ollama";
-      LLM_MODEL = "gemma4:12b";
-      VISION_LLM_PROVIDER = "ollama";
-      VISION_LLM_MODEL = "gemma4:12b";
-      OLLAMA_HOST = "http://kilimanjaro.tail4108.ts.net:11434";
+      LLM_PROVIDER = "openai";
+      LLM_MODEL = "gemma-4-31b";
+      VISION_LLM_PROVIDER = "openai";
+      VISION_LLM_MODEL = "gemma-4-31b";
+      OPENAI_BASE_URL = "https://llm.home.natsukium.com/v1";
+      # Required by the client but ignored by llama-swap.
+      OPENAI_API_KEY = "unused";
       OCR_PROVIDER = "llm";
       OCR_SKIP_DIGITAL_PAGES = "true";
+      # Caps a transcription that falls into repeating itself.
+      VISION_LLM_MAX_TOKENS = "1500";
       LLM_LANGUAGE = "Japanese";
     };
     # The default prompt asks to preserve the layout, which made the model pad
