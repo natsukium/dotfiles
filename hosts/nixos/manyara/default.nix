@@ -241,6 +241,17 @@
           umask 077
           printf 'PAPERLESS_API_TOKEN=%s\n' "$token" > /run/paperless-gpt/token.env
         ''}"
+        # paperless-gpt only touches documents carrying its trigger tags.
+        # Matching every document makes Paperless attach both on
+        # consumption, and only then, so a processed document is not picked
+        # up again. paperless-gpt holds the metadata step until OCR is done.
+        "+${pkgs.writeShellScript "paperless-gpt-trigger-tags" ''
+          exec ${lib.getExe config.services.paperless.manage} shell --command ${lib.escapeShellArg ''
+            from documents.models import MatchingModel, Tag
+            for name in ("paperless-gpt-ocr-auto", "paperless-gpt-auto"):
+                Tag.objects.update_or_create(name=name, defaults={"match": ".*", "matching_algorithm": MatchingModel.MATCH_REGEX})
+          ''}
+        ''}"
       ];
       # systemd reads the file before each command, so it must be allowed to
       # be missing for the ExecStartPre lines that run before it is written.
