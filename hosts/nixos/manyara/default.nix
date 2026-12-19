@@ -116,6 +116,9 @@
       # services.paperless.domain would hard-code an https URL, but the home
       # vhosts are plain http behind Caddy.
       PAPERLESS_URL = "http://paperless.home.natsukium.com";
+      # PAPERLESS_URL alone limits the accepted Host to that name, which
+      # answers paperless-gpt's requests to the loopback address with 400.
+      PAPERLESS_ALLOWED_HOSTS = "paperless.home.natsukium.com,127.0.0.1,localhost";
       PAPERLESS_OCR_LANGUAGE = "jpn+eng";
       # Without a format both the media directory and the export name files
       # by database id, which leaves the Google Drive copy unreadable.
