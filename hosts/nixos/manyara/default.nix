@@ -222,6 +222,11 @@
       # Caps a transcription that falls into repeating itself.
       VISION_LLM_MAX_TOKENS = "1500";
       LLM_LANGUAGE = "Japanese";
+      # While the work host sleeps every request fails at once, and the
+      # default of three attempts would fail-tag a document within minutes
+      # instead of leaving it for the night.
+      OCR_MAX_RETRIES = "0";
+      AUTO_TAG_MAX_RETRIES = "0";
     };
     # The default prompt asks to preserve the layout, which made the model pad
     # lines with spaces on the work host.
