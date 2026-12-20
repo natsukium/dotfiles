@@ -231,6 +231,7 @@
     # The default prompt asks to preserve the layout, which made the model pad
     # lines with spaces on the work host.
     prompts."ocr_prompt.tmpl" = ./paperless-gpt-ocr-prompt.tmpl;
+    prompts."title_prompt.tmpl" = ./paperless-gpt-title-prompt.tmpl;
   };
 
   # A token issued from the declared admin account keeps the Paperless
