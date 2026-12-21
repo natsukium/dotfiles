@@ -7,9 +7,8 @@
 let
   hmCfg = config.home-manager.users.${config.my.username};
 
-  # No llama.cpp release supports NemoChonk or Glimmer 1.5 vision yet; only
-  # those models take this build, so Gemma keeps the cached llama-cpp. Drop
-  # once a release lands.
+  # No llama.cpp release supports NemoChonk yet; only the coding models take
+  # this build, so Gemma keeps the cached llama-cpp. Drop once a release lands.
   llama-cpp-unstable = pkgs.llama-cpp.overrideAttrs {
     version = "1.2.0-unstable-2026-12-18";
     src = pkgs.fetchFromGitHub {
@@ -19,6 +18,17 @@ let
       hash = "sha256-Anq+MY38LK85m4GODvBt9totUoLRrk6p5OsDhXQ0aMM=";
     };
     npmDepsHash = "sha256-DTRhawes52okfj8z8F5fhrU7KeAOUoxyAcb1xaaRyiw=";
+  };
+
+  muse-inference = pkgs.callPackage ./muse-inference.nix { };
+
+  museGlimmer = rec {
+    repo = "meta-models/Muse-Glimmer-1.5-30B-ExecuTorch";
+    rev = "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9";
+    variant = "metal-int4-text-vision";
+    path = "${config.services.llama-swap.stateDir}/cache/models--${
+      lib.replaceStrings [ "/" ] [ "--" ] repo
+    }/snapshots/${rev}/${variant}";
   };
 in
 {
@@ -159,31 +169,6 @@ in
           "--min-p"
           "0.005"
         ];
-      # Meta's own INT4 build of Muse Glimmer 1.5, trained for 4-bit weights
-      # through quantization-aware distillation, with its DFlash-2 drafter.
-      models.muse-glimmer-1-5.ttl = 600;
-      models.muse-glimmer-1-5.cmd =
-        "${lib.getExe' llama-cpp-unstable "llama-server"} --port \${PORT} "
-        + lib.escapeShellArgs [
-          "-hf"
-          "meta-models/Muse-Glimmer-1.5-30B-GGUF:Q4_K"
-          "--offline"
-          "--spec-type"
-          "draft-dflash2"
-          "-ngl"
-          "999"
-          "-c"
-          "409600"
-          "-np"
-          "1"
-          "--jinja"
-          "--temp"
-          "1.0"
-          "--top-p"
-          "0.95"
-          "--top-k"
-          "64"
-        ];
       # Qwen4 35B-A3B: 3B active parameters make it the fastest of the coding
       # models. Q8_0, since memory is not what limits a model this size.
       models.qwen4-35b-a3b.ttl = 600;
@@ -211,12 +196,51 @@ in
           "--min-p"
           "0.0"
         ];
+      # Muse Glimmer 1.5 runs on Meta's own engine and INT4 export, which
+      # decoded twice as fast as llama.cpp on the same weights and drafter.
+      models.muse-glimmer-1-5.ttl = 600;
+      models.muse-glimmer-1-5.cmd =
+        "${lib.getExe muse-inference} serve --port \${PORT} "
+        + lib.escapeShellArgs [
+          "--model"
+          museGlimmer.path
+          "--context"
+          "409600"
+          "--concurrency"
+          "1"
+        ];
+      models.muse-glimmer-1-5.useModelName = "glimmer_1_5";
       # PLaMo stays a launchd agent of its own because its vllm-metal
       # environment lives in home-manager; llama-swap only routes to it.
       peers.plamo = {
         proxy = "http://127.0.0.1:${toString hmCfg.my.services.plamo-translate.port}";
         models = [ "plamo-3-translate-2b" ];
       };
+    };
+  };
+
+  # muse-inference pull follows the repository's main branch, so a re-upload
+  # would swap the model unnoticed. This fetches the pinned commit once per
+  # load instead, and finds it already cached on every later run.
+  launchd.daemons.muse-glimmer-download = {
+    command = lib.escapeShellArgs [
+      (lib.getExe' pkgs.python3Packages.huggingface-hub "hf")
+      "download"
+      museGlimmer.repo
+      "--revision"
+      museGlimmer.rev
+      "--include"
+      "${museGlimmer.variant}/*"
+      "--cache-dir"
+      "${config.services.llama-swap.stateDir}/cache"
+    ];
+    serviceConfig = {
+      UserName = "_llama-swap";
+      GroupName = "_llama-swap";
+      EnvironmentVariables.HOME = config.services.llama-swap.stateDir;
+      RunAtLoad = true;
+      StandardOutPath = "${config.services.llama-swap.stateDir}/muse-glimmer-download.log";
+      StandardErrorPath = "${config.services.llama-swap.stateDir}/muse-glimmer-download.log";
     };
   };
 
