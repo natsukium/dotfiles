@@ -221,7 +221,7 @@ in
           "--context"
           "409600"
           "--concurrency"
-          "1"
+          "2"
         ];
       models.muse-glimmer-1-5.useModelName = "glimmer_1_5";
       # Transcription and naming need no reasoning, and with it the default
