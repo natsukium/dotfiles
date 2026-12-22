@@ -13,13 +13,13 @@ buildHomeAssistantComponent rec {
   owner = "Jezza34000";
   domain = "petkit";
   # renovate: datasource=github-releases depName=Jezza34000/homeassistant_petkit
-  version = "1.30.0";
+  version = "1.30.1";
 
   src = fetchFromGitHub {
     inherit owner;
     repo = "homeassistant_petkit";
     tag = version;
-    hash = "sha256-5vjIYuQiotLCGwiate49skWF4qzCQ9+UeL6f1jmBblA=";
+    hash = "sha256-QQO1TiU2k8k5vxg9V/l8d3Ld2emvGhFQqpLUrkrE+dQ=";
   };
 
   dependencies = [
