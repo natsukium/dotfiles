@@ -22,6 +22,18 @@ let
 
   muse-inference = pkgs.callPackage ./muse-inference.nix { };
 
+  # Glimmer's template has no switch that turns reasoning off: even
+  # "Reasoning strength: 0" thinks for hundreds of tokens. Opening the turn on
+  # the user channel skips it, and only requests that set skip_reasoning get
+  # that, so the coding agents keep reasoning on the same loaded model.
+  glimmerTokenizer = pkgs.runCommand "glimmer-1-5-tokenizer" { } ''
+    cp -r ${muse-inference}/${pkgs.python3.sitePackages}/muse_inference/tokenizers/glimmer_1_5 $out
+    chmod -R u+w $out
+    substituteInPlace $out/chat_template.jinja --replace-fail \
+      "{{- '<|start|>assistant' -}}" \
+      "{{- '<|start|>assistant' -}}{%- if skip_reasoning | default(false) -%}{{- ' to=user<|message|>' -}}{%- endif -%}"
+  '';
+
   museGlimmer = rec {
     repo = "meta-models/Muse-Glimmer-1.5-30B-ExecuTorch";
     rev = "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9";
@@ -204,12 +216,21 @@ in
         + lib.escapeShellArgs [
           "--model"
           museGlimmer.path
+          "--tokenizer"
+          glimmerTokenizer
           "--context"
           "409600"
           "--concurrency"
           "1"
         ];
       models.muse-glimmer-1-5.useModelName = "glimmer_1_5";
+      # Transcription and naming need no reasoning, and with it the default
+      # xhigh effort spent paperless-gpt's whole 1500-token budget before any
+      # text. Without it, Glimmer read as many fields as Gemma 4 31B in at most
+      # a third of the time.
+      models.muse-glimmer-1-5.filters.setParamsByID."muse-glimmer-1-5:no-think" = {
+        chat_template_kwargs.skip_reasoning = true;
+      };
       # PLaMo stays a launchd agent of its own because its vllm-metal
       # environment lives in home-manager; llama-swap only routes to it.
       peers.plamo = {
@@ -251,9 +272,11 @@ in
     settings = {
       PAPERLESS_BASE_URL = "http://127.0.0.1:${toString config.services.paperless.port}";
       LLM_PROVIDER = "openai";
-      LLM_MODEL = "gemma-4-31b";
+      # Sharing the coding agents' model keeps llama-swap from swapping it out
+      # for each document.
+      LLM_MODEL = "muse-glimmer-1-5:no-think";
       VISION_LLM_PROVIDER = "openai";
-      VISION_LLM_MODEL = "gemma-4-31b";
+      VISION_LLM_MODEL = "muse-glimmer-1-5:no-think";
       OPENAI_BASE_URL = "http://127.0.0.1:${toString config.services.llama-swap.port}/v1";
       # Required by the client but ignored by llama-swap.
       OPENAI_API_KEY = "unused";
