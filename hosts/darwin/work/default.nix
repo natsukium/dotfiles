@@ -210,7 +210,10 @@ in
         ];
       # Muse Glimmer 1.5 runs on Meta's own engine and INT4 export, which
       # decoded twice as fast as llama.cpp on the same weights and drafter.
-      models.muse-glimmer-1-5.ttl = 600;
+      # Unloading also drops the prefix cache, which lives only in memory, and a
+      # 200k-token session then takes over five minutes to prefill again. Eight
+      # hours outlasts a break within the working day.
+      models.muse-glimmer-1-5.ttl = 28800;
       models.muse-glimmer-1-5.cmd =
         "${lib.getExe muse-inference} serve --port \${PORT} "
         + lib.escapeShellArgs [
