@@ -772,6 +772,154 @@ flake.modules.homeManager.iets =
   };
 #+end_src
 
+** nix-index
+
+[[https://github.com/nix-community/nix-index][nix-index]] answers "which package ships this command?", both through
+=nix-locate= and as the shell's command-not-found handler. Its module leaves the
+database to me, and indexing nixpkgs on every host is slow. So a weekly job downloads
+the one that [[https://github.com/nix-community/nix-index-database][nix-index-database]] publishes. I take the file rather than the flake
+because I want fewer flake inputs, at the cost of the database not being pinned.
+
+I use the small variant, which only covers =/bin=. Looking up headers or libraries with
+=nix-locate= finds nothing.
+
+#+begin_src nix :tangle features/nix/nix-index.nix :exports none
+# This file is auto-generated from configuration.org.
+# Do not edit directly.
+#+end_src
+
+#+begin_src nix :tangle features/nix/nix-index.nix
+{ ... }:
+{
+  flake.modules.homeManager.nix-index =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      cfg = config.my.programs.nix-index;
+
+      <<nix-index-update>>
+
+      command = [
+        (lib.getExe updateDatabase)
+        "${config.xdg.cacheHome}/nix-index"
+      ];
+    in
+    {
+      options.my.programs.nix-index.enable =
+        lib.mkEnableOption "nix-index with a weekly downloaded database";
+
+      config = lib.mkIf cfg.enable (
+        lib.mkMerge [
+          { programs.nix-index.enable = true; }
+
+          (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+            systemd.user.services.nix-index-database = {
+              Unit.Description = "Update the nix-index database";
+              Service = {
+                Type = "oneshot";
+                ExecStart = lib.escapeShellArgs command;
+              };
+            };
+
+            systemd.user.timers.nix-index-database = {
+              Unit.Description = "Update the nix-index database weekly";
+              Timer = {
+                # Persistent does not fire on a timer's first activation, so a
+                # new host would otherwise wait up to a week for a database.
+                OnActiveSec = "1min";
+                OnCalendar = "weekly";
+                Persistent = true;
+              };
+              Install.WantedBy = [ "timers.target" ];
+            };
+          })
+
+          (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+            launchd.agents.nix-index-database = {
+              enable = true;
+              config = {
+                ProgramArguments = command;
+                RunAtLoad = true;
+                StartCalendarInterval = [
+                  {
+                    Weekday = 1;
+                    Hour = 12;
+                    Minute = 0;
+                  }
+                ];
+                StandardOutPath = "${config.home.homeDirectory}/Library/Logs/nix-index-database/stdout";
+                StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/nix-index-database/stderr";
+              };
+            };
+          })
+        ]
+      );
+    };
+}
+#+end_src
+
+*** Verification
+
+The release carries no signature or attestation, so the only thing to check against is
+the SHA-256 digest GitHub records for each asset. That catches a truncated or corrupted
+download, but not a compromised upstream. The digest also tells the job when the local
+copy is already current, which keeps the extra run at every login cheap.
+
+A matching file can still be in a format my version of nix-index cannot read, so the
+job runs one query against the new database before replacing the old one.
+
+#+NAME: nix-index-update
+#+begin_src nix
+updateDatabase = pkgs.writeShellApplication {
+  name = "update-nix-index-database";
+  runtimeInputs = [
+    pkgs.coreutils
+    pkgs.curl
+    pkgs.jq
+    config.programs.nix-index.package
+  ];
+  text = ''
+    dir=$1
+    asset=index-${pkgs.stdenv.hostPlatform.system}-small
+    fetch=(curl --fail --silent --show-error --location --retry 5 --retry-all-errors --max-time 300)
+
+    release=$("''${fetch[@]}" https://api.github.com/repos/nix-community/nix-index-database/releases/latest)
+    read -r url digest < <(
+      jq -r --arg name "$asset" \
+        '.assets[] | select(.name == $name) | "\(.browser_download_url) \(.digest)"' <<< "$release"
+    ) || {
+      echo "the latest release has no $asset" >&2
+      exit 1
+    }
+    [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || {
+      echo "no usable SHA-256 digest for $asset: $digest" >&2
+      exit 1
+    }
+    sum=''${digest#sha256:}
+
+    if [[ -e $dir/files ]] && sha256sum --check --status <<< "$sum  $dir/files"; then
+      exit 0
+    fi
+
+    mkdir -p "$dir"
+    tmp=$(mktemp -d "$dir/update.XXXXXX")
+    trap 'rm -rf "$tmp"' EXIT
+
+    "''${fetch[@]}" --output "$tmp/files" "$url"
+    sha256sum --check --quiet <<< "$sum  $tmp/files"
+    [[ -n $(nix-locate --db "$tmp" --minimal --whole-name --at-root /bin/hello) ]] || {
+      echo "nix-locate finds nothing in the new database" >&2
+      exit 1
+    }
+    mv "$tmp/files" "$dir/files"
+  '';
+};
+#+end_src
+
 ** User-Level Settings
 
 User-level Nix settings, managed through home-manager because they belong to the user's

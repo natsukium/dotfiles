@@ -28,9 +28,9 @@
         };
         jq.enable = true;
         lsd.enable = true;
-        nix-index.enable = true;
         zoxide.enable = true;
       };
+      my.programs.nix-index.enable = true;
       my.services.pueue.enable = true;
       home.packages = with pkgs; [
         ast-grep
