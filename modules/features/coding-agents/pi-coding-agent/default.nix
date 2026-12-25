@@ -56,6 +56,17 @@
         programs.pi-coding-agent = {
           enable = true;
           configDir = "${config.xdg.configHome}/pi/agent";
+          # Not left to Home Manager's session variable: a caller that does not
+          # inherit it silently falls back to ~/.pi/agent.
+          package = pkgs.symlinkJoin {
+            inherit (pkgs.pi-coding-agent) pname version meta;
+            paths = [ pkgs.pi-coding-agent ];
+            nativeBuildInputs = [ pkgs.makeBinaryWrapper ];
+            postBuild = ''
+              wrapProgram $out/bin/pi \
+                --set-default PI_CODING_AGENT_DIR ${lib.escapeShellArg config.programs.pi-coding-agent.configDir}
+            '';
+          };
           context = ../common/AGENTS.md;
           settings = {
             defaultProvider = "openai-codex";
@@ -70,6 +81,8 @@
             ];
           };
         };
+
+        home.sessionVariables.PI_CODING_AGENT_DIR = lib.mkForce null;
 
         home.file = {
           # Reuse repo-local Claude skills in pi instead of maintaining parallel
