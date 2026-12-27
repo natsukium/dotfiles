@@ -69,6 +69,11 @@ in
       };
     };
 
+    # The default prompt never allows for no tag, so the model picked 名刺 for
+    # receipts and letters when nothing else fit, and each of those would have
+    # become a Google contact.
+    services.paperless-gpt.prompts."tag_prompt.tmpl" = ./paperless-gpt-tag-prompt.tmpl;
+
     my.services.restic.backups.radicale.paths = [
       config.services.radicale.settings.storage.filesystem_folder
     ];
