@@ -222,6 +222,9 @@
       OCR_SKIP_DIGITAL_PAGES = "true";
       # Caps a transcription that falls into repeating itself.
       VISION_LLM_MAX_TOKENS = "1500";
+      # Glimmer's engine answers 400 to the 40-megapixel default. It took
+      # 15.4 megapixels and refused 17.3.
+      IMAGE_MAX_TOTAL_PIXELS = "15000000";
       LLM_LANGUAGE = "Japanese";
       # While the work host sleeps every request fails at once, and the
       # default of three attempts would fail-tag a document within minutes
