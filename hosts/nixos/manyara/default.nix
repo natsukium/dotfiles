@@ -273,6 +273,28 @@
     };
   };
 
+  my.services.paperless-contacts = {
+    enable = true;
+    environmentFile = "/run/paperless-gpt/token.env";
+    googleCredentialsFile = config.sops.secrets.google-contacts.path;
+  };
+
+  # {"client_id": ..., "client_secret": ..., "token": {...}}. The client is
+  # the one in paperless/gdrive-rclone-config, whose project also needs the
+  # CardDAV API enabled. To reissue the token, run this on a machine with a
+  # browser and approve the request:
+  #
+  #   export CLIENT_ID=<id> CLIENT_SECRET=<secret>
+  #   printf '%s\n' '[general]' 'status_path = "./status/"' \
+  #     '[pair c]' 'a = "g"' 'b = "l"' 'collections = ["from a"]' \
+  #     '[storage g]' 'type = "google_contacts"' 'token_file = "./token.json"' \
+  #     "client_id = \"$CLIENT_ID\"" "client_secret = \"$CLIENT_SECRET\"" \
+  #     '[storage l]' 'type = "filesystem"' 'path = "./contacts/"' 'fileext = ".vcf"' > config
+  #   yes | nix run nixpkgs#vdirsyncer -- -c ./config discover
+  #   sops set hosts/nixos/manyara/paperless.yaml '["google-contacts"]' \
+  #     "$(jq '{client_id: env.CLIENT_ID, client_secret: env.CLIENT_SECRET, token: .} | tojson' token.json)"
+  sops.secrets.google-contacts.sopsFile = ./paperless.yaml;
+
   services.syncthing = {
     enable = true;
     openDefaultPorts = true;

@@ -6,6 +6,8 @@
   flake.modules.darwin.paperless-gpt = ./paperless-gpt-darwin-module.nix;
   flake.modules.nixos.paperless-gpt = ./paperless-gpt-nixos-module.nix;
 
+  flake.modules.nixos.paperless-contacts = ./contacts.nix;
+
   perSystem =
     { pkgs, ... }:
     let
