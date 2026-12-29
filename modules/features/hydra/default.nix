@@ -109,6 +109,14 @@ let
       };
     };
 
+  builderPathModule =
+    { config, lib, ... }:
+    {
+      config = lib.mkIf config.my.services.hydra.builder.enable {
+        systemd.services.hydra-queue-builder-dev.path = [ config.nix.package ];
+      };
+    };
+
   queueRunnerModule =
     { config, lib, ... }:
     let
@@ -138,6 +146,7 @@ in
 {
   flake.modules.nixos.hydra.imports = [
     (mkBuilderModule inputs.hydra.nixosModules.hydra)
+    builderPathModule
     queueRunnerModule
   ];
   flake.modules.darwin.hydra = mkBuilderModule inputs.hydra.darwinModules.builder;

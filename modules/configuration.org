@@ -517,6 +517,10 @@ Hydra's Rust queue runner requires a builder agent on each build machine.
 The feature wraps Hydra's upstream NixOS and nix-darwin modules. Host configurations
 only assign runner and builder roles; the feature owns the service wiring.
 
+On NixOS, I put Nix on the builder agent's =PATH=. The agent calls Nix by absolute path,
+but where that Nix is iets, iets looks for the real one on =PATH= when it has to fall
+back. Without it the agent exits at startup.
+
 The upstream REST and gRPC ports, 8080 and 50051, are common development-server
 choices. I use 24050 and 24051 instead; neither is used elsewhere in this repository,
 and both sit outside the default ephemeral ranges on Linux and macOS.
@@ -635,6 +639,14 @@ let
       };
     };
 
+  builderPathModule =
+    { config, lib, ... }:
+    {
+      config = lib.mkIf config.my.services.hydra.builder.enable {
+        systemd.services.hydra-queue-builder-dev.path = [ config.nix.package ];
+      };
+    };
+
   queueRunnerModule =
     { config, lib, ... }:
     let
@@ -664,6 +676,7 @@ in
 {
   flake.modules.nixos.hydra.imports = [
     (mkBuilderModule inputs.hydra.nixosModules.hydra)
+    builderPathModule
     queueRunnerModule
   ];
   flake.modules.darwin.hydra = mkBuilderModule inputs.hydra.darwinModules.builder;
