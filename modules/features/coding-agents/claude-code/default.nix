@@ -68,20 +68,22 @@
                     (.model.display_name // "?"),
                     (.effort.level // ""),
                     (.context_window.used_percentage // "" | tostring),
-                    (.exceeds_200k_tokens // false | tostring),
                     (.prompt_cache.warm // "" | tostring),
                     (.prompt_cache.expires_at // "" | tostring),
                     (.version // "?"),
                     (.cwd // ".")
                   ] | join("\u001f")')
-                  IFS=$'\x1f' read -r model effort used exceeds cache_warm cache_expires_at version cwd <<< "$fields"
+                  IFS=$'\x1f' read -r model effort used cache_warm cache_expires_at version cwd <<< "$fields"
 
                   branch=$(cd "$cwd" 2>/dev/null && ${lib.getExe pkgs.git} rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
 
                   if [ -n "$used" ]; then
-                    used_fmt=$(printf "%.0f%%" "$used")
-                    if [ "$exceeds" = "true" ]; then
+                    used_int=$(printf "%.0f" "$used")
+                    used_fmt="''${used_int}%"
+                    if [ "$used_int" -ge 90 ]; then
                       used_fmt="\033[31m''${used_fmt}\033[0m"
+                    elif [ "$used_int" -ge 70 ]; then
+                      used_fmt="\033[33m''${used_fmt}\033[0m"
                     fi
                   else
                     used_fmt="--"
