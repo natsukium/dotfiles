@@ -53,6 +53,10 @@ in
             inherit remotes;
           };
 
+          # systemd sets no HOME for a root service, and iets refuses to evaluate
+          # without a cache directory where Nix falls back to the passwd entry.
+          systemd.services.comin.environment.HOME = "/root";
+
           my.services.alloy = {
             enable = true;
             # Filter on _SYSTEMD_UNIT at the journal level rather than via a relabel
@@ -136,6 +140,9 @@ in
           inherit remotes;
           package = cominApp;
         };
+
+        # launchd sets no HOME either; see the NixOS half.
+        launchd.daemons.comin.serviceConfig.EnvironmentVariables.HOME = "/var/root";
 
         # Without Full Disk Access, activation fails to update
         # /Applications/1Password.app. App Management is not enough; a root daemon
