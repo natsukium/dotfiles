@@ -34,11 +34,6 @@ in
   options.my.services.paperless-contacts = {
     enable = lib.mkEnableOption "turning business cards in Paperless into Google contacts";
 
-    environmentFile = lib.mkOption {
-      type = lib.types.path;
-      description = "File in systemd `EnvironmentFile` format that sets `PAPERLESS_API_TOKEN`.";
-    };
-
     googleCredentialsFile = lib.mkOption {
       type = lib.types.path;
       description = ''
@@ -100,7 +95,7 @@ in
       serviceConfig = {
         Type = "oneshot";
         DynamicUser = true;
-        EnvironmentFile = cfg.environmentFile;
+        EnvironmentFile = config.my.services.paperless.apiTokenFile;
         ExecStart = lib.getExe paperless-contacts;
       };
     };

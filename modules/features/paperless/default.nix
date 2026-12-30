@@ -6,11 +6,15 @@
     ./darwin-module.nix
     ./common.nix
   ];
-  flake.modules.nixos.paperless = ./common.nix;
+  flake.modules.nixos.paperless.imports = [
+    ./common.nix
+    ./api-token.nix
+  ];
 
   flake.modules.darwin.paperless-gpt = ./gpt/darwin.nix;
   flake.modules.nixos.paperless-gpt = ./gpt/nixos.nix;
 
+  flake.modules.nixos.paperless-gdrive = ./gdrive.nix;
   flake.modules.nixos.paperless-contacts = ./contacts.nix;
 
   perSystem =
