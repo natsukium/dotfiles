@@ -1,8 +1,12 @@
 { ... }:
 {
-  # Written against nix-darwin's conventions rather than this repository's
-  # my.* namespace so it can be proposed upstream unchanged.
-  flake.modules.darwin.paperless = ./darwin-module.nix;
+  # darwin-module.nix is written against nix-darwin's conventions rather than
+  # this repository's my.* namespace so it can be proposed upstream unchanged.
+  flake.modules.darwin.paperless.imports = [
+    ./darwin-module.nix
+    ./common.nix
+  ];
+  flake.modules.nixos.paperless = ./common.nix;
 
   flake.modules.darwin.paperless-gpt = ./gpt/darwin.nix;
   flake.modules.nixos.paperless-gpt = ./gpt/nixos.nix;

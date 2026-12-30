@@ -108,10 +108,15 @@
     host = "0.0.0.0";
   };
 
-  services.paperless = {
+  # manyara has no GPU, so it borrows the work host's model. OCR waits while
+  # that host is asleep.
+  my.services.paperless = {
     enable = true;
+    llmUrl = "https://llm.home.natsukium.com/v1";
+  };
+
+  services.paperless = {
     database.createLocally = true;
-    passwordFile = config.sops.secrets."paperless/admin-password".path;
     settings = {
       # services.paperless.domain would hard-code an https URL, but the home
       # vhosts are plain http behind Caddy.
@@ -119,23 +124,17 @@
       # PAPERLESS_URL alone limits the accepted Host to that name, which
       # answers paperless-gpt's requests to the loopback address with 400.
       PAPERLESS_ALLOWED_HOSTS = "paperless.home.natsukium.com,127.0.0.1,localhost";
-      PAPERLESS_OCR_LANGUAGE = "jpn+eng";
       # Without a format the media directory names files by database id,
       # which leaves the Google Drive copy unreadable. The leading date makes
       # Drive list a year in order. paperless-gpt falls back to the
       # processing day for an undated document, which reads as the day it
       # arrived.
       PAPERLESS_FILENAME_FORMAT = "{{ created_year }}/{{ created }}_{{ correspondent }}_{{ title }}";
-      PAPERLESS_FILENAME_FORMAT_REMOVE_NONE = true;
     };
-    # Deriving the list from PAPERLESS_OCR_LANGUAGE would rebuild tesseract,
-    # ocrmypdf and paperless-ngx locally instead of fetching them from the cache.
-    tesseractLanguages = null;
-    # The export holds the originals and a manifest of the database, which is
-    # all document_importer needs to rebuild the instance.
-    exporter.enable = true;
   };
 
+  # The export holds the originals and a manifest of the database, which is
+  # all document_importer needs to rebuild the instance.
   my.services.restic.backups.paperless.paths = [ config.services.paperless.exporter.directory ];
 
   # The originals are mirrored to Google Drive so that Drive search finds
@@ -184,10 +183,7 @@
     reverse_proxy localhost:${toString config.services.paperless.port}
   '';
 
-  sops.secrets."paperless/admin-password" = {
-    sopsFile = ./paperless.yaml;
-    owner = config.services.paperless.user;
-  };
+  sops.secrets."paperless/admin-password".sopsFile = ./paperless.yaml;
 
   # A whole rclone.conf for the `gdrive` remote. The OAuth client is the
   # Desktop client of GCP project paperless-gdrive-072b40, published to
@@ -200,41 +196,15 @@
   #     '["paperless"]["gdrive-rclone-config"]' "$(jq -Rs . < rclone.conf)"
   sops.secrets."paperless/gdrive-rclone-config".sopsFile = ./paperless.yaml;
 
-  # Tesseract misreads much of a photographed Japanese document, so
-  # paperless-gpt re-OCRs it with a vision model. manyara has no GPU, so it
-  # borrows the work host's Muse Glimmer 1.5 behind llm.home.natsukium.com,
-  # the model its coding agents keep loaded, so llama-swap does not swap it
-  # out for each document. OCR waits while that host is asleep.
   services.paperless-gpt = {
-    enable = true;
-    port = 28982;
     settings = {
-      PAPERLESS_BASE_URL = "http://127.0.0.1:${toString config.services.paperless.port}";
       PAPERLESS_PUBLIC_URL = config.services.paperless.settings.PAPERLESS_URL;
-      LLM_PROVIDER = "openai";
-      LLM_MODEL = "muse-glimmer-1-5:no-think";
-      VISION_LLM_PROVIDER = "openai";
-      VISION_LLM_MODEL = "muse-glimmer-1-5:no-think";
-      OPENAI_BASE_URL = "https://llm.home.natsukium.com/v1";
-      # Required by the client but ignored by llama-swap.
-      OPENAI_API_KEY = "unused";
-      OCR_PROVIDER = "llm";
-      OCR_SKIP_DIGITAL_PAGES = "true";
-      # Caps a transcription that falls into repeating itself.
-      VISION_LLM_MAX_TOKENS = "1500";
-      # Glimmer's engine answers 400 to the 40-megapixel default. It took
-      # 15.4 megapixels and refused 17.3.
-      IMAGE_MAX_TOTAL_PIXELS = "15000000";
-      LLM_LANGUAGE = "Japanese";
       # While the work host sleeps every request fails at once, and the
       # default of three attempts would fail-tag a document within minutes
       # instead of leaving it for the night.
       OCR_MAX_RETRIES = "0";
       AUTO_TAG_MAX_RETRIES = "0";
     };
-    # The default prompt asks to preserve the layout, which made the model pad
-    # lines with spaces on the work host.
-    prompts."ocr_prompt.tmpl" = ./paperless-gpt-ocr-prompt.tmpl;
     prompts."title_prompt.tmpl" = ./paperless-gpt-title-prompt.tmpl;
   };
 
