@@ -223,8 +223,8 @@ def test_new_points_host_anchor_at_generated_key(settings, restarted, repo, caps
     assert f"&other-user {OTHER_KEY}\n" in text
     out = capsys.readouterr().out
     assert f"  cd {repo}\n  sops updatekeys -y" in out
-    assert "  sops updatekeys -y secrets.yaml\n" in out
-    assert "  sops updatekeys -y 'with space.yaml'\n" in out
+    assert "  sops updatekeys -y secrets.yaml && sops rotate -i secrets.yaml\n" in out
+    assert "  sops updatekeys -y 'with space.yaml' && sops rotate -i 'with space.yaml'\n" in out
 
 
 def test_replace_recipient_lists_only_files_encrypted_for_old_key(repo):
@@ -242,20 +242,22 @@ def test_second_rotation_before_reencryption_still_lists_files_for_committed_key
 
     age.new(parse("--force", "--repo", str(repo), "--host", "work"), settings)
 
-    assert "  sops updatekeys -y secrets.yaml\n" in capsys.readouterr().out
+    assert (
+        "  sops updatekeys -y secrets.yaml && sops rotate -i secrets.yaml\n"
+        in capsys.readouterr().out
+    )
 
 
 @pytest.mark.parametrize(
-    "path, command",
+    "path, argv",
     [
-        ("secrets.yaml", "sops updatekeys -y secrets.yaml"),
-        ("a/b.json", "sops updatekeys -y a/b.json"),
-        ("hosts/work/agents.md", "sops updatekeys -y --input-type binary hosts/work/agents.md"),
-        ("with space.yaml", "sops updatekeys -y 'with space.yaml'"),
+        ("secrets.yaml", ["sops", "updatekeys", "-y", "secrets.yaml"]),
+        ("a/b.json", ["sops", "updatekeys", "-y", "a/b.json"]),
+        ("agents.md", ["sops", "updatekeys", "-y", "--input-type", "binary", "agents.md"]),
     ],
 )
-def test_updatekeys_command_marks_non_structured_files_as_binary(path, command):
-    assert age.updatekeys_command(path) == command
+def test_updatekeys_marks_non_structured_files_as_binary(path, argv):
+    assert age.updatekeys_argv(path) == argv
 
 
 def test_new_reencrypts_each_stale_file_from_repo_root_when_yubikey_is_present(
@@ -266,8 +268,14 @@ def test_new_reencrypts_each_stale_file_from_repo_root_when_yubikey_is_present(
     age.new(parse("--repo", str(repo), "--host", "work"), settings)
 
     calls = sops_calls(tmp_path)
-    assert sorted(c["argv"][-1] for c in calls) == ["secrets.yaml", "with space.yaml"]
-    assert all(c["argv"][:2] == ["updatekeys", "-y"] for c in calls)
+    assert sorted(c["argv"] for c in calls) == [
+        ["rotate", "-i", "secrets.yaml"],
+        ["rotate", "-i", "with space.yaml"],
+        ["updatekeys", "-y", "secrets.yaml"],
+        ["updatekeys", "-y", "with space.yaml"],
+    ]
+    for f in ("secrets.yaml", "with space.yaml"):
+        assert [c["argv"][0] for c in calls if c["argv"][-1] == f] == ["updatekeys", "rotate"]
     assert all(c["cwd"] == str(repo) for c in calls)
     out = capsys.readouterr().out
     assert "sops updatekeys -y" not in out
@@ -284,8 +292,8 @@ def test_new_stops_at_failed_reencryption_and_prints_it_with_the_rest(
 
     assert [c["argv"][-1] for c in sops_calls(tmp_path)] == ["secrets.yaml"]
     out = capsys.readouterr().out
-    assert "  sops updatekeys -y secrets.yaml\n" in out
-    assert "  sops updatekeys -y 'with space.yaml'\n" in out
+    assert "  sops updatekeys -y secrets.yaml && sops rotate -i secrets.yaml\n" in out
+    assert "  sops updatekeys -y 'with space.yaml' && sops rotate -i 'with space.yaml'\n" in out
 
 
 def test_new_no_updatekeys_only_prints_commands(
@@ -296,7 +304,10 @@ def test_new_no_updatekeys_only_prints_commands(
     age.new(parse("--repo", str(repo), "--host", "work", "--no-updatekeys"), settings)
 
     assert sops_calls(tmp_path) == []
-    assert "  sops updatekeys -y secrets.yaml\n" in capsys.readouterr().out
+    assert (
+        "  sops updatekeys -y secrets.yaml && sops rotate -i secrets.yaml\n"
+        in capsys.readouterr().out
+    )
 
 
 def test_new_without_yubikey_on_non_interactive_stdin_prints_commands(
@@ -305,7 +316,10 @@ def test_new_without_yubikey_on_non_interactive_stdin_prints_commands(
     age.new(parse("--repo", str(repo), "--host", "work"), settings)
 
     assert sops_calls(tmp_path) == []
-    assert "  sops updatekeys -y secrets.yaml\n" in capsys.readouterr().out
+    assert (
+        "  sops updatekeys -y secrets.yaml && sops rotate -i secrets.yaml\n"
+        in capsys.readouterr().out
+    )
 
 
 def test_wait_for_card_prompts_until_yubikey_is_inserted(monkeypatch, yubikey):

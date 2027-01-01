@@ -38,7 +38,7 @@ def add_new_arguments(parser):
     parser.add_argument(
         "--no-updatekeys",
         action="store_true",
-        help="print the sops updatekeys commands instead of running them",
+        help="print the sops commands instead of running them",
     )
 
 
@@ -124,8 +124,12 @@ def updatekeys_argv(path, sops="sops"):
     return [sops, "updatekeys", "-y", *binary, path]
 
 
-def updatekeys_command(path):
-    return shlex.join(updatekeys_argv(path))
+def rotate_argv(path, sops="sops"):
+    return [sops, "rotate", "-i", path]
+
+
+def reencrypt_command(path):
+    return f"{shlex.join(updatekeys_argv(path))} && {shlex.join(rotate_argv(path))}"
 
 
 def card_present():
@@ -147,12 +151,17 @@ def wait_for_card():
 
 
 def reencrypt(root, files, sops):
-    """Run sops updatekeys per file and return the files that were not re-encrypted."""
+    """Re-encrypt each file and return the files that were not re-encrypted.
+
+    updatekeys alone keeps the data key, which the replaced recipient can still unwrap
+    from the git history.
+    """
     for i, f in enumerate(files):
         info(f"re-encrypting {f}")
-        if subprocess.run(updatekeys_argv(f, sops), check=False, cwd=root).returncode != 0:
-            warn(f"sops updatekeys failed for {f}")
-            return files[i:]
+        for argv in (updatekeys_argv(f, sops), rotate_argv(f, sops)):
+            if subprocess.run(argv, check=False, cwd=root).returncode != 0:
+                warn(f"sops {argv[1]} failed for {f}")
+                return files[i:]
     return []
 
 
@@ -205,7 +214,7 @@ def new(args, settings):
                     "\nRe-encrypt these files where the admin PGP key or a current recipient\n"
                     "is available:\n\n"
                     + f"  cd {shlex.quote(str(root))}\n"
-                    + "".join(f"  {updatekeys_command(f)}\n" for f in remaining)
+                    + "".join(f"  {reencrypt_command(f)}\n" for f in remaining)
                 )
             print(
                 "\nThen commit .sops.yaml with the re-encrypted files and switch home-manager:\n"
