@@ -203,6 +203,12 @@ Get-ScheduledTask -TaskName "MicrosoftEdgeUpdateTask*" | Disable-ScheduledTask |
 Get-Service -Name "edgeupdate", "edgeupdatem" -ErrorAction SilentlyContinue |
     Set-Service -StartupType Disabled
 
+# New-Item -Force would recreate this key and drop the subkeys Windows keeps there.
+Invoke-Native reg @("add", "HKLM\SYSTEM\CurrentControlSet\Control\BitLocker",
+    "/v", "PreventDeviceEncryption", "/t", "REG_DWORD", "/d", "1", "/f")
+Invoke-Native reg @("add", "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance",
+    "/v", "MaintenanceDisabled", "/t", "REG_DWORD", "/d", "1", "/f")
+
 Invoke-Native powercfg @("/change", "standby-timeout-ac", "0")
 Invoke-Native powercfg @("/change", "hibernate-timeout-ac", "0")
 Invoke-Native powercfg @("/change", "monitor-timeout-ac", "0")

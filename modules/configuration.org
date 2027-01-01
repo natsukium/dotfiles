@@ -3883,6 +3883,18 @@ Toolchain caches are directed to D: so they persist across overlay resets.
 Windows Update, Store app updates, and Edge's self-update are all shut off,
 because every boot starts from the image and a reset discards whatever they
 download.
+
+Automatic device encryption is off for the same reason. Windows starts encrypting
+C: shortly after boot when it finds Secure Boot and a TPM, so a guest that resets
+encrypted the whole volume again on every start and wrote some 25 GB into a fresh
+overlay. It protected nothing either, since without a Microsoft account the volume
+never gets a key protector.
+
+Automatic maintenance is off as well. An image that is never booted itself always
+looks overdue, so some ten minutes into every boot Windows ran the whole backlog,
+and defragmenting C: alone put another 11 GB into the overlay. The interactive
+guest shares the image and gives up its scheduled TRIM and Defender scans too.
+
 Desktop animations and transparency are disabled to reduce CPU overhead under
 the unaccelerated virtio-gpu driver. All steps are idempotent.
 
@@ -4091,6 +4103,12 @@ Set-ItemProperty -Path $store -Name "AutoDownload" -Value 2 -Type DWord
 Get-ScheduledTask -TaskName "MicrosoftEdgeUpdateTask*" | Disable-ScheduledTask | Out-Null
 Get-Service -Name "edgeupdate", "edgeupdatem" -ErrorAction SilentlyContinue |
     Set-Service -StartupType Disabled
+
+# New-Item -Force would recreate this key and drop the subkeys Windows keeps there.
+Invoke-Native reg @("add", "HKLM\SYSTEM\CurrentControlSet\Control\BitLocker",
+    "/v", "PreventDeviceEncryption", "/t", "REG_DWORD", "/d", "1", "/f")
+Invoke-Native reg @("add", "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance",
+    "/v", "MaintenanceDisabled", "/t", "REG_DWORD", "/d", "1", "/f")
 
 Invoke-Native powercfg @("/change", "standby-timeout-ac", "0")
 Invoke-Native powercfg @("/change", "hibernate-timeout-ac", "0")
