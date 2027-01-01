@@ -23,7 +23,7 @@
               http_port = 3001;
               enable_gzip = true;
               domain = "monitor.home.natsukium.com";
-              root_url = "http://monitor.home.natsukium.com/";
+              root_url = "https://monitor.home.natsukium.com/";
             };
             security.secret_key = "$__file{${config.sops.secrets.grafana-secret-key.path}}";
           };
@@ -150,10 +150,9 @@
           '';
         };
 
-        services.caddy.virtualHosts."http://${config.services.grafana.settings.server.domain}".extraConfig =
-          ''
-            reverse_proxy localhost:${toString config.services.grafana.settings.server.http_port}
-          '';
+        services.caddy.virtualHosts.${config.services.grafana.settings.server.domain}.extraConfig = ''
+          reverse_proxy localhost:${toString config.services.grafana.settings.server.http_port}
+        '';
 
         sops.secrets.grafana-secret-key = {
           sopsFile = ./secrets.yaml;

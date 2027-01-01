@@ -136,7 +136,7 @@
         # Only the writable instance is published: hermes dials the read-only one
         # straight through the SLIRP gateway, so leaving it off caddy keeps it
         # off the LAN entirely.
-        services.caddy.virtualHosts."http://${domain}".extraConfig = ''
+        services.caddy.virtualHosts.${domain}.extraConfig = ''
           reverse_proxy localhost:${toString ports.rw}
         '';
 

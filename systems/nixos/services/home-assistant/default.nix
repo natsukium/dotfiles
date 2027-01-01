@@ -48,7 +48,7 @@ in
     };
   };
 
-  services.caddy.virtualHosts."http://ha.home.natsukium.com".extraConfig = ''
+  services.caddy.virtualHosts."ha.home.natsukium.com".extraConfig = ''
     reverse_proxy localhost:${toString config.my.services.home-assistant.port}
   '';
 

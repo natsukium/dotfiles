@@ -5,7 +5,7 @@
     environmentFile = config.sops.secrets."searxng/env".path;
     settings = {
       server = {
-        base_url = "http://search.home.natsukium.com";
+        base_url = "https://search.home.natsukium.com";
         port = 8888;
       };
       # JSON is off by default; hermes-agent's SearXNG backend parses JSON.
@@ -21,7 +21,7 @@
     owner = "searx";
   };
 
-  services.caddy.virtualHosts."http://search.home.natsukium.com".extraConfig = ''
+  services.caddy.virtualHosts."search.home.natsukium.com".extraConfig = ''
     reverse_proxy localhost:${toString config.services.searx.settings.server.port}
   '';
 }
