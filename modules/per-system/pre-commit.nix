@@ -56,7 +56,10 @@
                   "homes/shared/gpg/keys.txt"
                   "secrets.yaml"
                   "secrets/default.yaml"
+                  "syncthing.yaml"
+                  "hosts/nixos/manyara/paperless.yaml"
                   "hosts/nixos/tarangire/facter.json"
+                  "systems/nixos/services/hermes-agent/auth.json"
                   "systems/shared/hercules-ci/binary-caches.json"
                   "hosts/darwin/work/attmcojp-agents.md"
                 ];
