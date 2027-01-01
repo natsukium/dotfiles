@@ -1,8 +1,8 @@
 diff --git a/src/ecs/systems.rs b/src/ecs/systems.rs
-index 543d721..d2fdd52 100644
+index b1bb71f..ff85b71 100644
 --- a/src/ecs/systems.rs
 +++ b/src/ecs/systems.rs
-@@ -1416,6 +1416,7 @@ pub(super) fn update_overlays(
+@@ -1848,6 +1848,7 @@ pub(super) fn update_overlays(
          dim_opacity,
          dim_color,
          focused_abs_cg,
@@ -11,7 +11,7 @@ index 543d721..d2fdd52 100644
      );
  }
 diff --git a/src/overlay.rs b/src/overlay.rs
-index cefe5ad..a54b237 100644
+index c056b21..c9d0b43 100644
 --- a/src/overlay.rs
 +++ b/src/overlay.rs
 @@ -7,8 +7,9 @@ use objc2::runtime::AnyObject;
@@ -41,15 +41,15 @@ index cefe5ad..a54b237 100644
  // ── Overlay window factory ──────────────────────────────────────────────
  
  fn make_overlay_window(mtm: MainThreadMarker, cocoa_frame: NSRect) -> Retained<NSWindow> {
-@@ -296,6 +305,7 @@ impl OverlayManager {
+@@ -307,6 +316,7 @@ impl OverlayManager {
          dim_opacity: f32,
          dim_color: (f64, f64, f64),
          focused_abs_cg: Option<NSRect>,
 +        focused_wid: Option<WinID>,
          border: Option<&BorderParams>,
      ) {
-         let screens = NSScreen::screens(self.mtm);
-@@ -311,8 +321,46 @@ impl OverlayManager {
+         let Some(mtm) = self.mtm else {
+@@ -326,8 +336,46 @@ impl OverlayManager {
              }
          }
  
@@ -97,7 +97,7 @@ index cefe5ad..a54b237 100644
  
              // Cut out the focused window on every display it touches, each in
              // that display's local (flipped, top-left origin) coordinates. A
-@@ -336,7 +384,7 @@ impl OverlayManager {
+@@ -351,7 +399,7 @@ impl OverlayManager {
                  border: border.cloned(),
              };
  
@@ -106,7 +106,7 @@ index cefe5ad..a54b237 100644
                  if overlay.frame != frame {
                      overlay.window.setFrame_display(frame, false);
                      overlay.frame = frame;
-@@ -349,20 +397,28 @@ impl OverlayManager {
+@@ -364,20 +412,28 @@ impl OverlayManager {
                      overlay.view.set_params(&params);
                      overlay.params = params;
                  }
@@ -115,8 +115,8 @@ index cefe5ad..a54b237 100644
 -                }
 +                overlay.window.clone()
              } else {
-                 let window = make_overlay_window(self.mtm, frame);
-                 let view = DimView::new(self.mtm, frame, &params);
+                 let window = make_overlay_window(mtm, frame);
+                 let view = DimView::new(mtm, frame, &params);
                  window.setContentView(Some(&view));
 -                window.orderFront(None::<&AnyObject>);
                  self.overlays.push(ScreenOverlay {

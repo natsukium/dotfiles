@@ -31,11 +31,11 @@ unmanaged does not strand them on the desktop.
  2 files changed, 51 insertions(+), 4 deletions(-)
 
 diff --git a/src/manager.rs b/src/manager.rs
-index 9d69ad1..3f0876a 100644
+index d1dfc66..281b508 100644
 --- a/src/manager.rs
 +++ b/src/manager.rs
-@@ -700,6 +700,40 @@ pub fn window_iterator_for_id(window_id: WinID) -> Option<CFRetained<CFType>> {
-     Some(unsafe { CFRetained::from_raw(SLSWindowQueryResultCopyWindows(query.deref().into())) })
+@@ -706,6 +706,40 @@ pub fn window_iterator_for_id(window_id: WinID) -> Option<CFRetained<CFType>> {
+     Some(unsafe { CFRetained::from_raw(iter_ptr) })
  }
  
 +/// Returns the WindowServer-level parent window ID, or 0 if this window is top-level.
@@ -76,15 +76,15 @@ index 9d69ad1..3f0876a 100644
  /// This function implements complex logic to filter out irrelevant or invalid windows.
  ///
 diff --git a/src/manager/windows.rs b/src/manager/windows.rs
-index a05b2a8..766a93c 100644
+index eec9f3e..a4a32ad 100644
 --- a/src/manager/windows.rs
 +++ b/src/manager/windows.rs
-@@ -30,10 +30,12 @@ use super::skylight::{
- };
+@@ -33,10 +33,12 @@ use super::skylight::{
  use crate::config::Config;
  use crate::errors::{Error, Result};
--use crate::manager::{Origin, Size, irect_from};
-+use crate::manager::{Origin, Size, irect_from, window_has_parent_within};
+ use crate::manager::position_writer::{PositionWrite, WriteOutcome};
+-use crate::manager::{Origin, Size, irect_from, origin_to};
++use crate::manager::{Origin, Size, irect_from, origin_to, window_has_parent_within};
  use crate::platform::{OSStatus, Pid, ProcessSerialNumber, WinID, macos_major_version};
  use crate::util::{AXUIAttributes, AXUIWrapper, MacResult};
  
@@ -93,7 +93,7 @@ index a05b2a8..766a93c 100644
  /// The registry lock only looks up per-app locks; AX calls never hold it.
  static ENHANCED_UI_STATES: LazyLock<Mutex<HashMap<Pid, Arc<Mutex<EnhancedUiState>>>>> =
      LazyLock::new(|| Mutex::new(HashMap::new()));
-@@ -526,9 +528,20 @@ impl WindowOS {
+@@ -1106,9 +1108,20 @@ impl WindowOS {
          let role = self.role().ok();
          let subrole = self.subrole().ok();
  
@@ -116,7 +116,7 @@ index a05b2a8..766a93c 100644
 +        !window_has_parent_within(self.id, CHILD_WINDOW_ATTACH_TIMEOUT)
      }
  
-     fn app_reference(&self) -> Option<CFRetained<AXUIWrapper>> {
+     fn set_ax_position(&mut self, origin: Origin) {
 -- 
 2.56.0
 
