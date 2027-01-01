@@ -26,7 +26,10 @@ buildPythonPackage (finalAttrs: {
 
   build-system = [ hatchling ];
 
-  pythonRelaxDeps = [ "aiofiles" ];
+  pythonRelaxDeps = [
+    "aiofiles"
+    "pycryptodome"
+  ];
 
   dependencies = [
     aiohttp
