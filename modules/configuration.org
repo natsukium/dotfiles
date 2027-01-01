@@ -3699,8 +3699,13 @@ domain =
   template
   // lib.optionalAttrs (cfg.sharedDirectories != [ ]) {
     # virtiofsd reads the guest's memory rather than copying through qemu, so
-    # qemu has to hold it somewhere another process can map.
-    memoryBacking.access.mode = "shared";
+    # qemu has to hold it somewhere another process can map. Left to itself
+    # libvirt picks a file under /var/lib/libvirt, and writeback then sends every
+    # page the guest dirties to the SSD.
+    memoryBacking = {
+      source.type = "memfd";
+      access.mode = "shared";
+    };
   }
   // {
     # Per-device boot order rather than an os-level `boot dev='cdrom'`, which
