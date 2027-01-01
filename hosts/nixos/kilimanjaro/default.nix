@@ -99,7 +99,7 @@
   my.services.forgejo-runner = {
     enable = true;
     tokenFile = config.sops.secrets.forgejo-runner-token.path;
-    uuid = "761c45f5-0b43-4aac-a797-4b48b8df2bef";
+    uuid = "69badf58-c9e8-4a3d-8a4c-f63bb9e03a60";
     runnerTokenFile = config.sops.secrets.forgejo-runner-connection-token.path;
     windows.enable = true;
   };
