@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"POT-Creation-Date: 2027-01-01 20:13+0900\n"
+"POT-Creation-Date: 2027-01-01 21:05+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -7417,18 +7417,49 @@ msgid ""
 "      disabledTests = (old.disabledTests or [ ]) ++ [ "
 "\"test_cocoa_lifecycle\" ];\n"
 "    });\n"
+"    <<fastmcp>>\n"
 "  })\n"
 "];"
 msgstr ""
 
 #. type: keyword NAME
-#: overlays/configuration.org:204 overlays/configuration.org:212
+#: overlays/configuration.org:205 overlays/configuration.org:215
+#, no-wrap
+msgid "fastmcp"
+msgstr ""
+
+#. type: paragraph
+#: overlays/configuration.org:207
+msgid ""
+"The NixOS MCP server in the dev shell depends on fastmcp, whose 3.4.18 test "
+"suite is unreliable on darwin. Its SSE tests race against their own session "
+"being closed, and on the GitHub macOS runner about two dozen more tests time "
+"out after half an hour. nixpkgs is about to skip the one test that always "
+"fails "
+"([[https://github.com/NixOS/nixpkgs/pull/609804][NixOS/nixpkgs#609804]]), "
+"which leaves the timeouts, so I turn the checks off on darwin instead. Linux "
+"keeps the cached build. Drop this once Hydra caches fastmcp on darwin."
+msgstr ""
+
+#. type: paragraph in src
+#: overlays/configuration.org:217
+#, no-wrap
+msgid ""
+"fastmcp =\n"
+"  if prev.stdenv.hostPlatform.isDarwin then\n"
+"    pyprev.fastmcp.overridePythonAttrs { doCheck = false; }\n"
+"  else\n"
+"    pyprev.fastmcp;"
+msgstr ""
+
+#. type: keyword NAME
+#: overlays/configuration.org:224 overlays/configuration.org:232
 #, no-wrap
 msgid "handy"
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:206
+#: overlays/configuration.org:226
 msgid ""
 "Handy 0.10.3 added a test that compares the CoreAudio mute switch against "
 "=osascript=. The Nix sandbox on macOS has no =osascript=, so the test panics "
@@ -7438,7 +7469,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: overlays/configuration.org:214
+#: overlays/configuration.org:234
 #, no-wrap
 msgid ""
 "handy =\n"
@@ -7454,13 +7485,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: overlays/configuration.org:225 overlays/configuration.org:231
+#: overlays/configuration.org:245 overlays/configuration.org:251
 #, no-wrap
 msgid "pre-release"
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:227
+#: overlays/configuration.org:247
 msgid ""
 "Overlay for testing alpha, beta, or pre-release versions of packages before "
 "they land in nixpkgs. Useful for evaluating release candidates, nightly "
@@ -7469,24 +7500,24 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: overlays/configuration.org:233
+#: overlays/configuration.org:253
 #, no-wrap
 msgid "pre-release = final: prev: { };"
 msgstr ""
 
 #. type: keyword NAME
-#: overlays/configuration.org:236 overlays/configuration.org:245
+#: overlays/configuration.org:256 overlays/configuration.org:265
 #, no-wrap
 msgid "patches"
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:238
+#: overlays/configuration.org:258
 msgid "Workarounds that are not suitable for upstream contribution."
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:240
+#: overlays/configuration.org:260
 msgid ""
 "These patches address issues that upstream would likely not accept—either "
 "because they are specific to this configuration (e.g., locale settings), "
@@ -7495,7 +7526,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: overlays/configuration.org:247
+#: overlays/configuration.org:267
 #, no-wrap
 msgid ""
 "patches = final: prev: {\n"
@@ -7505,13 +7536,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: overlays/configuration.org:253 overlays/configuration.org:266
+#: overlays/configuration.org:273 overlays/configuration.org:286
 #, no-wrap
 msgid "gh-dash"
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:255
+#: overlays/configuration.org:275
 msgid ""
 "The preview pane renders incorrectly when =LANG=ja_JP.UTF-8= is set. The "
 "issue stems from gh-dash's terminal width calculation, which miscounts the "
@@ -7520,7 +7551,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:260
+#: overlays/configuration.org:280
 msgid ""
 "Setting =LANG=C.UTF-8= forces ASCII-compatible width calculations while "
 "preserving UTF-8 encoding support, which fixes the rendering issue. We use "
@@ -7529,14 +7560,14 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:264
+#: overlays/configuration.org:284
 msgid ""
 "Reported upstream in "
 "[[https://github.com/dlvhdr/gh-dash/issues/316][dlvhdr/gh-dash#316]]."
 msgstr ""
 
 #. type: paragraph in src
-#: overlays/configuration.org:268
+#: overlays/configuration.org:288
 #, no-wrap
 msgid ""
 "gh-dash =\n"
@@ -7550,18 +7581,18 @@ msgid ""
 msgstr ""
 
 #. type: heading **
-#: overlays/configuration.org:278
+#: overlays/configuration.org:298
 #, no-wrap
 msgid "mkShim"
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:280
+#: overlays/configuration.org:300
 msgid "Shim utility for providing stub implementations of macOS Command Line Tools."
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:282
+#: overlays/configuration.org:302
 msgid ""
 "On darwin systems without Xcode Command Line Tools installed, invoking "
 "commands like =cc= or =python3= triggers an annoying system popup prompting "
@@ -7571,20 +7602,20 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: overlays/configuration.org:287
+#: overlays/configuration.org:307
 msgid ""
 "See [[file:../pkgs/mkShim/][pkgs/mkShim]] for the implementation details and "
 "list of shimmed commands."
 msgstr ""
 
 #. type: keyword NAME
-#: overlays/configuration.org:289
+#: overlays/configuration.org:309
 #, no-wrap
 msgid "command-line-tools-shim"
 msgstr ""
 
 #. type: paragraph in src
-#: overlays/configuration.org:291
+#: overlays/configuration.org:311
 #, no-wrap
 msgid "inherit (final.callPackage ../pkgs/mkShim { }) mkShim commandLineToolsShim;"
 msgstr ""

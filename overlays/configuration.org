@@ -197,8 +197,28 @@ pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
       '';
       disabledTests = (old.disabledTests or [ ]) ++ [ "test_cocoa_lifecycle" ];
     });
+    <<fastmcp>>
   })
 ];
+#+end_src
+
+*** fastmcp
+
+The NixOS MCP server in the dev shell depends on fastmcp, whose 3.4.18 test
+suite is unreliable on darwin. Its SSE tests race against their own session
+being closed, and on the GitHub macOS runner about two dozen more tests time
+out after half an hour. nixpkgs is about to skip the one test that always fails
+([[https://github.com/NixOS/nixpkgs/pull/609804][NixOS/nixpkgs#609804]]), which leaves the timeouts, so I turn the checks off on
+darwin instead. Linux keeps the cached build. Drop this once Hydra caches
+fastmcp on darwin.
+
+#+NAME: fastmcp
+#+begin_src nix
+fastmcp =
+  if prev.stdenv.hostPlatform.isDarwin then
+    pyprev.fastmcp.overridePythonAttrs { doCheck = false; }
+  else
+    pyprev.fastmcp;
 #+end_src
 
 ** handy

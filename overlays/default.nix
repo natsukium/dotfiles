@@ -64,6 +64,11 @@
           '';
           disabledTests = (old.disabledTests or [ ]) ++ [ "test_cocoa_lifecycle" ];
         });
+        fastmcp =
+          if prev.stdenv.hostPlatform.isDarwin then
+            pyprev.fastmcp.overridePythonAttrs { doCheck = false; }
+          else
+            pyprev.fastmcp;
       })
     ];
     handy =
