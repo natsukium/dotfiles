@@ -80,6 +80,20 @@
         })
       else
         prev.handy;
+    microsoft-gsl =
+      if prev.stdenv.hostPlatform.isDarwin then
+        prev.microsoft-gsl.overrideAttrs (old: {
+          env = old.env // {
+            NIX_CFLAGS_COMPILE = "${old.env.NIX_CFLAGS_COMPILE} -Wno-error";
+          };
+        })
+      else
+        prev.microsoft-gsl;
+    geos =
+      if prev.stdenv.hostPlatform.isDarwin then
+        prev.geos.overrideAttrs { checkFlags = [ "ARGS=-E unit-geom-Envelope" ]; }
+      else
+        prev.geos;
   };
 
   pre-release = final: prev: { };

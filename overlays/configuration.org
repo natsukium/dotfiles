@@ -117,6 +117,8 @@ temporary-fix = final: prev: {
   <<hadolint>>
   <<rubicon-objc>>
   <<handy>>
+  <<microsoft-gsl>>
+  <<geos>>
 };
 #+end_src
 
@@ -240,6 +242,45 @@ handy =
     })
   else
     prev.handy;
+#+end_src
+
+** microsoft-gsl
+
+Clang 23 reports missing =lifetimebound= annotations in the headers of GSL 4.2.2,
+and the test suite builds with =-Weverything -Werror=, so the package fails on
+darwin. Handy and Paperless reach it through onnxruntime. The warnings say
+nothing about the library itself, so I stop treating them as errors and keep the
+tests. nixpkgs does the same while moving to GSL 5
+([[https://github.com/NixOS/nixpkgs/pull/607742][NixOS/nixpkgs#607742]]), but
+that also needs a patched onnxruntime. Drop this once it lands.
+
+#+NAME: microsoft-gsl
+#+begin_src nix
+microsoft-gsl =
+  if prev.stdenv.hostPlatform.isDarwin then
+    prev.microsoft-gsl.overrideAttrs (old: {
+      env = old.env // {
+        NIX_CFLAGS_COMPILE = "${old.env.NIX_CFLAGS_COMPILE} -Wno-error";
+      };
+    })
+  else
+    prev.microsoft-gsl;
+#+end_src
+
+** geos
+
+One GEOS unit test asserts that no =FE_INVALID= floating-point exception is
+raised, which does not hold on macOS. Paperless and VisiData depend on GEOS, so
+the work host failed to build. nixpkgs master already skips the test on darwin,
+and I copy its flag until nixos-unstable-small catches up. Drop this then.
+
+#+NAME: geos
+#+begin_src nix
+geos =
+  if prev.stdenv.hostPlatform.isDarwin then
+    prev.geos.overrideAttrs { checkFlags = [ "ARGS=-E unit-geom-Envelope" ]; }
+  else
+    prev.geos;
 #+end_src
 
 * pre-release
