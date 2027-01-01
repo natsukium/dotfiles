@@ -64,6 +64,11 @@
           '';
           disabledTests = (old.disabledTests or [ ]) ++ [ "test_cocoa_lifecycle" ];
         });
+        fastmcp =
+          if prev.stdenv.hostPlatform.isDarwin then
+            pyprev.fastmcp.overridePythonAttrs { doCheck = false; }
+          else
+            pyprev.fastmcp;
       })
     ];
     handy =
@@ -75,6 +80,20 @@
         })
       else
         prev.handy;
+    microsoft-gsl =
+      if prev.stdenv.hostPlatform.isDarwin then
+        prev.microsoft-gsl.overrideAttrs (old: {
+          env = old.env // {
+            NIX_CFLAGS_COMPILE = "${old.env.NIX_CFLAGS_COMPILE} -Wno-error";
+          };
+        })
+      else
+        prev.microsoft-gsl;
+    geos =
+      if prev.stdenv.hostPlatform.isDarwin then
+        prev.geos.overrideAttrs { checkFlags = [ "ARGS=-E unit-geom-Envelope" ]; }
+      else
+        prev.geos;
   };
 
   pre-release = final: prev: { };

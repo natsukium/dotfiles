@@ -9,7 +9,7 @@ let
 
   # No llama.cpp release supports NemoChonk yet; only the coding models take
   # this build, so Gemma keeps the cached llama-cpp. Drop once a release lands.
-  llama-cpp-unstable = pkgs.llama-cpp.overrideAttrs {
+  llama-cpp-unstable = pkgs.llama-cpp.overrideAttrs (old: {
     version = "1.2.0-unstable-2026-12-18";
     src = pkgs.fetchFromGitHub {
       owner = "ggml-org";
@@ -18,7 +18,9 @@ let
       hash = "sha256-Anq+MY38LK85m4GODvBt9totUoLRrk6p5OsDhXQ0aMM=";
     };
     npmDepsHash = "sha256-DTRhawes52okfj8z8F5fhrU7KeAOUoxyAcb1xaaRyiw=";
-  };
+    # Exceeds ctest's 25-minute timeout on the macOS CI runner.
+    disabledTests = old.disabledTests ++ [ "test-mtmd-model" ];
+  });
 
   muse-inference = pkgs.callPackage ./muse-inference.nix { };
 

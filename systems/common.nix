@@ -7,6 +7,7 @@
 let
   inherit (inputs)
     brew-nix
+    comin
     edgepkgs
     firefox-addons
     nur-packages
@@ -15,6 +16,7 @@ in
 {
   nixpkgs.overlays = [
     brew-nix.overlays.default
+    comin.overlays.default
     edgepkgs.overlays.default
     firefox-addons.overlays.default
     nur-packages.overlays.default
