@@ -1,7 +1,7 @@
 """Tests for sync_vllm_metal, against the pyproject shape plamo-translate pins."""
 
 import pytest
-from sync_vllm_metal import metal_tag, rewrite, torch_pins
+from sync_vllm_metal import macos_wheel_url, metal_tag, rewrite, torch_pins
 
 PYPROJECT = """
 [tool.uv]
@@ -28,6 +28,18 @@ torchvision==0.31.0.dev20261201
 torchaudio==2.12.0.dev20261201
 """
 
+DOWNLOAD = "https://github.com/vllm-project/vllm/releases/download/v0.36.0"
+VLLM_URL = f"{DOWNLOAD}/vllm-0.36.0%2Bcpu-cp311-abi3-macosx_11_0_arm64.whl"
+
+
+def release(*names: str) -> dict:
+    return {
+        "assets": [
+            {"name": name, "browser_download_url": f"{DOWNLOAD}/{name.replace('+', '%2B')}"}
+            for name in names
+        ]
+    }
+
 
 def test_metal_tag_is_read_from_the_bumped_wheel_url():
     assert metal_tag(PYPROJECT) == "v0.35.0"
@@ -41,13 +53,29 @@ def test_torch_pins_skip_options_and_comments():
     }
 
 
-def test_rewrite_moves_vllm_core_tag_and_wheel_version():
-    out = rewrite(PYPROJECT, "v0.35.0", {})
-    assert "vllm/releases/download/v0.35.0/vllm-0.35.0%2Bcpu-cp38-abi3-macosx_11_0_arm64.whl" in out
+def test_macos_wheel_url_is_picked_from_the_release_assets():
+    assets = release(
+        "vllm-0.36.0+cpu-cp311-abi3-macosx_11_0_arm64.whl",
+        "vllm-0.36.0+cpu-cp311-abi3-manylinux_2_39_aarch64.whl",
+        "vllm-0.36.0-cp311-abi3-manylinux_2_28_x86_64.whl",
+        "vllm-0.36.0.tar.gz",
+    )
+    assert macos_wheel_url(assets) == VLLM_URL
+
+
+def test_macos_wheel_url_refuses_a_release_without_one():
+    with pytest.raises(SystemExit):
+        macos_wheel_url(release("vllm-0.36.0.tar.gz"))
+
+
+def test_rewrite_replaces_the_whole_vllm_url_including_its_python_tag():
+    out = rewrite(PYPROJECT, VLLM_URL, {})
+    assert f'vllm = {{ url = "{VLLM_URL}" }}' in out
+    assert "cp38-abi3" not in out
 
 
 def test_rewrite_updates_torch_override_and_wheel_url_together():
-    out = rewrite(PYPROJECT, "v0.35.0", torch_pins(REQUIREMENTS))
+    out = rewrite(PYPROJECT, VLLM_URL, torch_pins(REQUIREMENTS))
     assert '"torch==2.17.0.dev20261201"' in out
     assert "/torch-2.17.0.dev20261201-cp312-cp312-macosx_14_0_arm64.whl" in out
     assert '"torchvision==0.31.0.dev20261201"' in out
@@ -56,11 +84,11 @@ def test_rewrite_updates_torch_override_and_wheel_url_together():
 
 
 def test_rewrite_leaves_unrelated_lines_alone():
-    out = rewrite(PYPROJECT, "v0.35.0", torch_pins(REQUIREMENTS))
+    out = rewrite(PYPROJECT, VLLM_URL, torch_pins(REQUIREMENTS))
     assert "\"opencv-python; sys_platform == 'never'\"" in out
     assert "vllm_metal-0.35.0-cp312" in out
 
 
 def test_rewrite_refuses_a_pin_it_cannot_place():
     with pytest.raises(SystemExit):
-        rewrite(PYPROJECT, "v0.35.0", {"torchcodec": "1.0.0"})
+        rewrite(PYPROJECT, VLLM_URL, {"torchcodec": "1.0.0"})

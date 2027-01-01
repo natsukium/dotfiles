@@ -8,6 +8,7 @@ named. The lock is then regenerated with every transitive dependency upgraded.
 """
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -15,18 +16,17 @@ import urllib.request
 from pathlib import Path
 
 RAW = "https://raw.githubusercontent.com/vllm-project/vllm-metal"
+VLLM_RELEASES = "https://api.github.com/repos/vllm-project/vllm/releases/tags"
 
 METAL_TAG = re.compile(r"vllm-project/vllm-metal/releases/download/(?P<tag>v[^/\"]+)/")
 
-VLLM_WHEEL = re.compile(
-    r"(?P<prefix>vllm-project/vllm/releases/download/)[^/\"]+/vllm-[^%\"]+(?P<suffix>%2B)"
-)
+VLLM_WHEEL = re.compile(r"https://github\.com/vllm-project/vllm/releases/download/[^\"]+\.whl")
 
 REQUIREMENT = re.compile(r"^(?P<name>[A-Za-z0-9_.-]+)==(?P<version>\S+)$")
 
 
-def fetch(tag: str, path: str) -> str:
-    with urllib.request.urlopen(f"{RAW}/{tag}/{path}") as response:
+def fetch(url: str) -> str:
+    with urllib.request.urlopen(url) as response:
         return response.read().decode()
 
 
@@ -47,11 +47,20 @@ def torch_pins(requirements: str) -> dict[str, str]:
     return pins
 
 
-def rewrite(text: str, vllm_tag: str, pins: dict[str, str]) -> str:
-    vllm_version = vllm_tag.removeprefix("v")
-    text, count = VLLM_WHEEL.subn(
-        lambda m: f"{m['prefix']}{vllm_tag}/vllm-{vllm_version}{m['suffix']}", text
-    )
+def macos_wheel_url(release: dict) -> str:
+    """The macOS arm64 wheel of a vLLM release, whose Python tag varies by release."""
+    urls = [
+        asset["browser_download_url"]
+        for asset in release["assets"]
+        if re.search(r"-macosx_\w+_arm64\.whl$", asset["name"])
+    ]
+    if len(urls) != 1:
+        sys.exit(f"expected one macOS arm64 vLLM wheel, found {len(urls)}")
+    return urls[0]
+
+
+def rewrite(text: str, vllm_url: str, pins: dict[str, str]) -> str:
+    text, count = VLLM_WHEEL.subn(lambda _: vllm_url, text)
     if count != 1:
         sys.exit(f"expected one vLLM core wheel URL, found {count}")
 
@@ -73,9 +82,10 @@ def main() -> None:
 
     text = args.pyproject.read_text()
     tag = metal_tag(text)
-    vllm_tag = fetch(tag, ".github/vllm-release-tag.commit").strip()
-    pins = torch_pins(fetch(tag, "vllm_metal/requirements-torch.txt"))
-    args.pyproject.write_text(rewrite(text, vllm_tag, pins))
+    vllm_tag = fetch(f"{RAW}/{tag}/.github/vllm-release-tag.commit").strip()
+    vllm_url = macos_wheel_url(json.loads(fetch(f"{VLLM_RELEASES}/{vllm_tag}")))
+    pins = torch_pins(fetch(f"{RAW}/{tag}/vllm_metal/requirements-torch.txt"))
+    args.pyproject.write_text(rewrite(text, vllm_url, pins))
 
     subprocess.run(
         ["uv", "lock", "--upgrade", "--directory", str(args.pyproject.parent)],
