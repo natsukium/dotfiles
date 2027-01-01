@@ -22,9 +22,11 @@
       devShells = {
         default = pkgs.mkShell {
           packages = with pkgs; [
+            (callPackage ../../pkgs/sops { })
+            age
+            age-plugin-yubikey
             aws-vault
             nix-fast-build
-            sops
             ssh-to-age
             terraform'
             gettext

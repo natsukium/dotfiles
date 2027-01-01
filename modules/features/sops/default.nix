@@ -17,7 +17,7 @@
           secretsDir = config.sops.defaultSymlinkPath;
           service = "sops-nix";
           ageKeygen = lib.getExe' pkgs.age "age-keygen";
-          sops = lib.getExe pkgs.sops;
+          sops = lib.getExe (pkgs.callPackage ../../../pkgs/sops { });
         };
       };
     };

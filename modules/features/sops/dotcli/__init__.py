@@ -140,11 +140,11 @@ def card_present():
 
 
 def wait_for_card():
-    """Return True once the smartcard holding the admin PGP key is readable."""
+    """Return True once the YubiKey holding the admin key is readable."""
     while not card_present():
         if not sys.stdin.isatty():
             return False
-        answer = input("Insert the YubiKey with the admin PGP key and press Enter (s to skip): ")
+        answer = input("Insert the YubiKey with the admin key and press Enter (s to skip): ")
         if answer.strip().lower() == "s":
             return False
     return True
@@ -211,7 +211,7 @@ def new(args, settings):
                 remaining = reencrypt(root, files, settings["sops"])
             if remaining:
                 print(
-                    "\nRe-encrypt these files where the admin PGP key or a current recipient\n"
+                    "\nRe-encrypt these files where the admin YubiKey or a current recipient\n"
                     "is available:\n\n"
                     + f"  cd {shlex.quote(str(root))}\n"
                     + "".join(f"  {reencrypt_command(f)}\n" for f in remaining)
