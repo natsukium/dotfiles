@@ -235,6 +235,16 @@
                   annotations.summary = ''{{ $labels.pool }} on {{ $labels.instance }} below 5% free ({{ printf "%.1f" $value }}%)'';
                 }
                 {
+                  # Runaway writes wear the SSD out without failing anything.
+                  # 60 MB/s is about 5 TB a day, and averaging over 12h keeps
+                  # a long build or a game download below it.
+                  alert = "DiskWriteRateHigh";
+                  expr = ''rate(node_disk_written_bytes_total{device!~"dm-.*|md.*|zram.*|loop.*"}[12h]) > 60e6'';
+                  for = "30m";
+                  labels.severity = "warning";
+                  annotations.summary = "{{ $labels.device }} on {{ $labels.instance }} has averaged {{ $value | humanize1024 }}B/s of writes over 12h";
+                }
+                {
                   # apfs is sealed read-only by design and readOnlyNixStore
                   # binds /nix/store read-only deliberately. A disk that
                   # genuinely fails flips the whole superblock, so / and /home
