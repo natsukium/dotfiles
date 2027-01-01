@@ -36,6 +36,8 @@
 
   security.rtkit.enable = true;
 
+  services.pcscd.enable = true;
+
   services.pipewire = {
     enable = true;
     alsa = {
