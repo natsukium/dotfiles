@@ -22,7 +22,7 @@
           enable = true;
           environment = {
             PORT = port;
-            APP_URL = "http://${domain}";
+            APP_URL = "https://${domain}";
           };
           environmentFile = config.sops.secrets."bookorbit/env".path;
         };
@@ -46,7 +46,7 @@
           ];
         };
 
-        services.caddy.virtualHosts."http://${domain}".extraConfig = ''
+        services.caddy.virtualHosts.${domain}.extraConfig = ''
           reverse_proxy localhost:${toString port}
         '';
 

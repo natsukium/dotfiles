@@ -11,7 +11,7 @@
         grafana = {
           enable = true;
           type = "http";
-          url = "http://mcp.home.natsukium.com/mcp";
+          url = "https://mcp.home.natsukium.com/mcp";
           headers.Authorization = "Bearer \${MCP_GRAFANA_TOKEN}";
         };
       };

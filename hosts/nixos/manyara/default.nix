@@ -118,9 +118,7 @@
   services.paperless = {
     database.createLocally = true;
     settings = {
-      # services.paperless.domain would hard-code an https URL, but the home
-      # vhosts are plain http behind Caddy.
-      PAPERLESS_URL = "http://paperless.home.natsukium.com";
+      PAPERLESS_URL = "https://paperless.home.natsukium.com";
       # PAPERLESS_URL alone limits the accepted Host to that name, which
       # answers paperless-gpt's requests to the loopback address with 400.
       PAPERLESS_ALLOWED_HOSTS = "paperless.home.natsukium.com,127.0.0.1,localhost";
@@ -142,7 +140,7 @@
     rcloneConfigFile = config.sops.secrets."paperless/gdrive-rclone-config".path;
   };
 
-  services.caddy.virtualHosts."http://paperless.home.natsukium.com".extraConfig = ''
+  services.caddy.virtualHosts."paperless.home.natsukium.com".extraConfig = ''
     reverse_proxy localhost:${toString config.services.paperless.port}
   '';
 

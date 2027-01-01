@@ -17,7 +17,7 @@
     "${config.services.postgresqlBackup.location}/miniflux.sql.gz"
   ];
 
-  services.caddy.virtualHosts."http://rss.home.natsukium.com".extraConfig = ''
+  services.caddy.virtualHosts."rss.home.natsukium.com".extraConfig = ''
     reverse_proxy localhost:${config.services.miniflux.config.PORT}
   '';
 

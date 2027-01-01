@@ -45,7 +45,7 @@ in
     };
   };
 
-  services.caddy.virtualHosts."http://adguard.home.natsukium.com".extraConfig = ''
+  services.caddy.virtualHosts."adguard.home.natsukium.com".extraConfig = ''
     reverse_proxy localhost:${toString port}
   '';
 }
