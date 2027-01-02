@@ -9,6 +9,8 @@
       tokenDir = "/run/grafana-renderer";
       tokenFile = "${tokenDir}/token";
       tokenEnvFile = "${tokenDir}/env";
+
+      idpUrl = config.services.pocket-id.settings.APP_URL;
     in
     {
       options.my.services.grafana.enable =
@@ -26,6 +28,21 @@
               root_url = "https://monitor.home.natsukium.com/";
             };
             security.secret_key = "$__file{${config.sops.secrets.grafana-secret-key.path}}";
+            # A public client: PKCE stands in for a client secret, so there is
+            # none to copy out of Pocket ID.
+            "auth.generic_oauth" = {
+              enabled = true;
+              name = "Pocket ID";
+              client_id = "grafana";
+              auth_style = "InParams";
+              use_pkce = true;
+              scopes = "openid email profile groups";
+              auth_url = "${idpUrl}/authorize";
+              token_url = "${idpUrl}/api/oidc/token";
+              api_url = "${idpUrl}/api/oidc/userinfo";
+              login_attribute_path = "preferred_username";
+              role_attribute_path = "contains(groups[*], 'admins') && 'Admin' || 'Viewer'";
+            };
           };
           provision = {
             enable = true;
