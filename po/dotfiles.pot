@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"POT-Creation-Date: 2027-01-02 13:40+0900\n"
+"POT-Creation-Date: 2027-01-02 15:05+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -420,7 +420,7 @@ msgstr ""
 #: configuration.org:73 modules/features/editor/emacs/init.org:702
 #: modules/configuration.org:80 modules/configuration.org:466
 #: modules/configuration.org:1040 modules/configuration.org:4532
-#: modules/configuration.org:7029
+#: modules/configuration.org:7021
 #, no-wrap
 msgid "Configuration"
 msgstr ""
@@ -3801,7 +3801,7 @@ msgid ""
 msgstr ""
 
 #. type: heading *
-#: configuration.org:2065 .github/README.org:333 modules/configuration.org:6298
+#: configuration.org:2065 .github/README.org:333 modules/configuration.org:6290
 #, no-wrap
 msgid "Translation"
 msgstr ""
@@ -4111,7 +4111,7 @@ msgid "(setq my/nix-exec-path exec-path)"
 msgstr ""
 
 #. type: heading *
-#: modules/features/editor/emacs/init.org:93 modules/configuration.org:6986
+#: modules/features/editor/emacs/init.org:93 modules/configuration.org:6978
 #, no-wrap
 msgid "Darwin"
 msgstr ""
@@ -7776,7 +7776,7 @@ msgstr ""
 #. type: heading ***
 #: modules/configuration.org:64 modules/configuration.org:366
 #: modules/configuration.org:999 modules/configuration.org:3529
-#: modules/configuration.org:4902 modules/configuration.org:7016
+#: modules/configuration.org:4902 modules/configuration.org:7008
 #, no-wrap
 msgid "Options"
 msgstr ""
@@ -18166,26 +18166,18 @@ msgstr ""
 msgid ""
 "launchd.agents = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {\n"
 "  emacs.config.KeepAlive = lib.mkForce true;\n"
-"  emacs.config.EnvironmentVariables.PATH = lib.concatStringsSep \":\" [\n"
-"    \"${config.home.profileDirectory}/bin\"\n"
-"    \"/run/current-system/sw/bin\"\n"
-"    \"/nix/var/nix/profiles/default/bin\"\n"
-"    \"/usr/bin\"\n"
-"    \"/bin\"\n"
-"    \"/usr/sbin\"\n"
-"    \"/sbin\"\n"
-"  ];\n"
+"  emacs.config.EnvironmentVariables.PATH = config.my.launchd.path;\n"
 "};"
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:6156
+#: modules/configuration.org:6148
 #, no-wrap
 msgid "Emacs Client.app"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6158
+#: modules/configuration.org:6150
 msgid ""
 "=services.emacs.client.enable= only writes a Linux desktop entry, so on "
 "macOS the daemon could be reached from a terminal but not from Finder, the "
@@ -18196,13 +18188,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:6165
+#: modules/configuration.org:6157
 #, no-wrap
 msgid "emacs-client-app"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6167
+#: modules/configuration.org:6159
 #, no-wrap
 msgid ""
 "home.packages = lib.optional pkgs.stdenv.hostPlatform.isDarwin (\n"
@@ -18212,43 +18204,43 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:6172
+#: modules/configuration.org:6164
 #, no-wrap
 msgid "early-init.org"
 msgstr ""
 
 #. type: keyword INCLUDE
-#: modules/configuration.org:6173
+#: modules/configuration.org:6165
 #, no-wrap
 msgid "\"./features/editor/emacs/early-init.org\""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:6174
+#: modules/configuration.org:6166
 #, no-wrap
 msgid "init.org"
 msgstr ""
 
 #. type: keyword INCLUDE
-#: modules/configuration.org:6175
+#: modules/configuration.org:6167
 #, no-wrap
 msgid "\"./features/editor/emacs/init.org\""
 msgstr ""
 
 #. type: heading *
-#: modules/configuration.org:6177
+#: modules/configuration.org:6169
 #, no-wrap
 msgid "Speech to Text"
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:6179
+#: modules/configuration.org:6171
 #, no-wrap
 msgid "Handy"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6181
+#: modules/configuration.org:6173
 msgid ""
 "[[https://handy.computer][Handy]] is an offline speech-to-text app: press a "
 "hotkey, speak, and the transcription is typed into the focused field. The "
@@ -18259,7 +18251,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6187
+#: modules/configuration.org:6179
 msgid ""
 "Almost everything is per-user and cross-platform, so it lives in a "
 "home-manager module: the package plus an autostart agent, a systemd user "
@@ -18270,7 +18262,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6193
+#: modules/configuration.org:6185
 msgid ""
 "The one piece home-manager cannot express is system-level. Handy reads its "
 "global hotkey straight from =/dev/input/event*= via evdev, which only the "
@@ -18284,7 +18276,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6203
+#: modules/configuration.org:6195
 msgid ""
 "The desktop profile enables it by default, setting the home switch on every "
 "desktop and, on NixOS only, adding the =input= group through its =nixos= "
@@ -18292,7 +18284,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6212
+#: modules/configuration.org:6204
 #, no-wrap
 msgid ""
 "{ ... }:\n"
@@ -18321,7 +18313,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6236
+#: modules/configuration.org:6228
 #, no-wrap
 msgid ""
 "config = lib.mkIf cfg.enable (\n"
@@ -18331,7 +18323,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6241
+#: modules/configuration.org:6233
 #, no-wrap
 msgid ""
 "  systemd.user.services.handy = lib.mkIf cfg.autostart {\n"
@@ -18351,7 +18343,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6256
+#: modules/configuration.org:6248
 #, no-wrap
 msgid ""
 "(lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {\n"
@@ -18359,7 +18351,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6259
+#: modules/configuration.org:6251
 #, no-wrap
 msgid ""
 "        launchd.agents.handy = lib.mkIf cfg.autostart {\n"
@@ -18379,7 +18371,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6276
+#: modules/configuration.org:6268
 #, no-wrap
 msgid ""
 "nixosModule =\n"
@@ -18394,7 +18386,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6285
+#: modules/configuration.org:6277
 #, no-wrap
 msgid ""
 "      config = lib.mkIf config.my.programs.handy.enable {\n"
@@ -18409,13 +18401,13 @@ msgid ""
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:6300
+#: modules/configuration.org:6292
 #, no-wrap
 msgid "PLaMo Translate"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6302
+#: modules/configuration.org:6294
 msgid ""
 "[[https://huggingface.co/pfnet/plamo-3-translate-2b][PLaMo 3 Translate]] is "
 "Preferred Networks' translation model. I run the 2B variant locally so that "
@@ -18424,13 +18416,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:6307
+#: modules/configuration.org:6299
 #, no-wrap
 msgid "Why vllm-metal"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6309
+#: modules/configuration.org:6301
 msgid ""
 "I benchmarked two servers on an M5 Max: llama.cpp with the official GGUF, "
 "and [[https://github.com/vllm-project/vllm-metal][vllm-metal]] (vLLM on MLX) "
@@ -18442,13 +18434,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:6317
+#: modules/configuration.org:6309
 #, no-wrap
 msgid "The model directory"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6319
+#: modules/configuration.org:6311
 msgid ""
 "The weights download on first start, through the Hugging Face CLI that vLLM "
 "already brings, pinned to a revision of each repository. The MLX repository "
@@ -18460,7 +18452,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6327
+#: modules/configuration.org:6319
 msgid ""
 "The model itself runs on mlx-lm's built-in PLaMo 3 implementation, which "
 "already uses MLX's fused kernels. The MLX config names PFN's own MLX file "
@@ -18475,7 +18467,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6337
+#: modules/configuration.org:6329
 msgid ""
 "=--trust-remote-code= makes vLLM execute PFN's configuration and tokenizer "
 "code in that directory. Because the revisions are pinned, that code is the "
@@ -18483,20 +18475,20 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:6341
+#: modules/configuration.org:6333
 #, no-wrap
 msgid "Patches"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6343
+#: modules/configuration.org:6335
 msgid ""
 "Neither vllm-metal nor mlx-lm runs this model correctly as released, so I "
 "patch both until the fixes I am sending upstream land in their releases."
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6346
+#: modules/configuration.org:6338
 msgid ""
 "vllm-metal swaps each attention module for its paged version, and it only "
 "recognizes the attribute names that other models use. mlx-lm's PLaMo 3 nests "
@@ -18509,7 +18501,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6354
+#: modules/configuration.org:6346
 msgid ""
 "The mlx-lm patch is about speed. PFN's 4-bit weights are BF16, but the "
 "quantization scales are stored in FP16. MLX promotes that mix to FP32, so "
@@ -18520,13 +18512,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:6360
+#: modules/configuration.org:6352
 #, no-wrap
 msgid "KV cache size"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6362
+#: modules/configuration.org:6354
 msgid ""
 "Left to itself, vllm-metal sizes the KV cache as a fraction of all Metal "
 "memory, and on this 128 GB machine that reserved 94 GiB for a 2B model. The "
@@ -18539,7 +18531,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6371
+#: modules/configuration.org:6363
 msgid ""
 "So I give the budget in bytes, from what the scheduler can actually hold: "
 "=maxNumSeqs= requests of =maxModelLen= tokens. Each of PLaMo 3's 24 layers "
@@ -18549,13 +18541,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:6377
+#: modules/configuration.org:6369
 #, no-wrap
 msgid "Module"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6385
+#: modules/configuration.org:6377
 #, no-wrap
 msgid ""
 "{ inputs, ... }:\n"
@@ -18572,19 +18564,19 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6397
+#: modules/configuration.org:6389
 #, no-wrap
 msgid "inherit (inputs.pyproject-build-systems.inputs) pyproject-nix uv2nix;"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6399
+#: modules/configuration.org:6391
 #, no-wrap
 msgid "workspace = uv2nix.lib.workspace.loadWorkspace { workspaceRoot = ./.; };"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6401
+#: modules/configuration.org:6393
 #, no-wrap
 msgid ""
 "fixups =\n"
@@ -18635,7 +18627,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6443
+#: modules/configuration.org:6435
 #, no-wrap
 msgid ""
 "pythonSet =\n"
@@ -18651,13 +18643,13 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6453
+#: modules/configuration.org:6445
 #, no-wrap
 msgid "env = pythonSet.mkVirtualEnv \"plamo-translate-env\" workspace.deps.default;"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6455
+#: modules/configuration.org:6447
 #, no-wrap
 msgid ""
 "weights = {\n"
@@ -18671,7 +18663,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6464
+#: modules/configuration.org:6456
 #, no-wrap
 msgid ""
 "maxModelLen = 4096;\n"
@@ -18679,7 +18671,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6467
+#: modules/configuration.org:6459
 #, no-wrap
 msgid ""
 "serve = pkgs.writeShellApplication {\n"
@@ -18721,7 +18713,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6500
+#: modules/configuration.org:6492
 #, no-wrap
 msgid ""
 "  log = \"${config.home.homeDirectory}/Library/Logs/plamo-translate.log\";\n"
@@ -18746,7 +18738,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6519
+#: modules/configuration.org:6511
 #, no-wrap
 msgid ""
 "config = lib.mkIf cfg.enable {\n"
@@ -18761,7 +18753,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6527
+#: modules/configuration.org:6519
 #, no-wrap
 msgid ""
 "        launchd.agents.plamo-translate = {\n"
@@ -18786,19 +18778,19 @@ msgid ""
 msgstr ""
 
 #. type: heading *
-#: modules/configuration.org:6548
+#: modules/configuration.org:6540
 #, no-wrap
 msgid "Launcher"
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:6550
+#: modules/configuration.org:6542
 #, no-wrap
 msgid "Vicinae"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6552
+#: modules/configuration.org:6544
 msgid ""
 "[[https://github.com/vicinae/vicinae][Vicinae]] is a cross-platform launcher "
 "for Linux and macOS, designed to run extensions from Raycast, the popular "
@@ -18807,14 +18799,14 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6557
+#: modules/configuration.org:6549
 msgid ""
 "On macOS I disable [[*Spotlight][Spotlight]] in favor of Vicinae, as "
 "described later."
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6566
+#: modules/configuration.org:6558
 #, no-wrap
 msgid ""
 "{ inputs, ... }:\n"
@@ -18831,7 +18823,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6578
+#: modules/configuration.org:6570
 #, no-wrap
 msgid ""
 "options.my.programs.vicinae.enable = lib.mkEnableOption \"vicinae "
@@ -18839,7 +18831,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6580
+#: modules/configuration.org:6572
 #, no-wrap
 msgid ""
 "      config = lib.mkIf config.my.programs.vicinae.enable {\n"
@@ -18866,19 +18858,19 @@ msgid ""
 msgstr ""
 
 #. type: heading *
-#: modules/configuration.org:6601
+#: modules/configuration.org:6593
 #, no-wrap
 msgid "Terminal"
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:6603
+#: modules/configuration.org:6595
 #, no-wrap
 msgid "Felis"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6605
+#: modules/configuration.org:6597
 msgid ""
 "[[https://git.natsukium.com/natsukium/felis][felis]] is a daemon/client "
 "terminal with session persistence across hosts. The system module installs "
@@ -18887,7 +18879,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6610
+#: modules/configuration.org:6602
 msgid ""
 "[[https://github.com/yuru7/moralerspace][Moralerspace]] ships its styles "
 "(Neon, Xenon, Radon, Krypton) as separate font families rather than weights "
@@ -18897,7 +18889,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6621
+#: modules/configuration.org:6613
 #, no-wrap
 msgid ""
 "{ inputs, ... }:\n"
@@ -18914,7 +18906,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6633
+#: modules/configuration.org:6625
 #, no-wrap
 msgid ""
 "      config = lib.mkIf config.my.programs.felis.enable {\n"
@@ -18930,7 +18922,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6644
+#: modules/configuration.org:6636
 #, no-wrap
 msgid ""
 "flake.modules.homeManager.felis =\n"
@@ -18957,13 +18949,13 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6662
+#: modules/configuration.org:6654
 #, no-wrap
 msgid "<<felis-helpers>>"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6664
+#: modules/configuration.org:6656
 #, no-wrap
 msgid ""
 "  moralerspace = flavor: \"Moralerspace ${flavor} HW\";\n"
@@ -18982,13 +18974,13 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6678
+#: modules/configuration.org:6670
 #, no-wrap
 msgid "options.my.programs.felis.enable = lib.mkEnableOption \"felis\";"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6680
+#: modules/configuration.org:6672
 #, no-wrap
 msgid ""
 "config = lib.mkIf config.my.programs.felis.enable {\n"
@@ -18996,7 +18988,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6683
+#: modules/configuration.org:6675
 #, no-wrap
 msgid ""
 "home.packages = [\n"
@@ -19006,7 +18998,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6688
+#: modules/configuration.org:6680
 #, no-wrap
 msgid ""
 "programs.felis = {\n"
@@ -19016,7 +19008,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6693
+#: modules/configuration.org:6685
 #, no-wrap
 msgid ""
 "settings = {\n"
@@ -19031,7 +19023,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6703
+#: modules/configuration.org:6695
 #, no-wrap
 msgid ""
 "theme = {\n"
@@ -19068,7 +19060,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6735
+#: modules/configuration.org:6727
 #, no-wrap
 msgid ""
 "window = {\n"
@@ -19078,7 +19070,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6740
+#: modules/configuration.org:6732
 #, no-wrap
 msgid ""
 "keymap = {\n"
@@ -19133,7 +19125,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6793
+#: modules/configuration.org:6785
 #, no-wrap
 msgid ""
 "            mouse.scroll_multiplier = 5.0;\n"
@@ -19145,13 +19137,13 @@ msgid ""
 msgstr ""
 
 #. type: heading ***
-#: modules/configuration.org:6801
+#: modules/configuration.org:6793
 #, no-wrap
 msgid "Session and hint helpers"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6803
+#: modules/configuration.org:6795
 msgid ""
 "The built-in =switch_session= binding only steps one session at a time, and "
 "the built-in search (=Ctrl+Shift+f=) only searches the focused session.  "
@@ -19163,7 +19155,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6810
+#: modules/configuration.org:6802
 msgid ""
 "felis makes only OSC 8 hyperlinks clickable, leaving plain-text URLs and "
 "paths in terminal output to external tools via =pipe=. =felis-hints= "
@@ -19177,13 +19169,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:6818
+#: modules/configuration.org:6810
 #, no-wrap
 msgid "felis-helpers"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6820
+#: modules/configuration.org:6812
 #, no-wrap
 msgid ""
 "opener = if pkgs.stdenv.hostPlatform.isDarwin then \"open\" else "
@@ -19191,91 +19183,91 @@ msgid ""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6827
+#: modules/configuration.org:6819
 #, no-wrap
 msgid "jq -r --arg mode \"''${1:-all}\" '"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6829
+#: modules/configuration.org:6821
 #, no-wrap
 msgid "select(.exited != true)"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6830
+#: modules/configuration.org:6822
 #, no-wrap
 msgid "([.program_status[]?.state]) as $states"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6831
+#: modules/configuration.org:6823
 #, no-wrap
 msgid "([\"blocked\", \"error\", \"working\", \"done\", \"idle\"]"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6832
+#: modules/configuration.org:6824
 #, no-wrap
 msgid "map(select(. as $s"
 msgstr ""
 
 #. type: cell column 1
-#: modules/configuration.org:6832
+#: modules/configuration.org:6824
 #, no-wrap
 msgid "$states"
 msgstr ""
 
 #. type: cell column 2
-#: modules/configuration.org:6832
+#: modules/configuration.org:6824
 #, no-wrap
 msgid "index($s)))"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6833
+#: modules/configuration.org:6825
 #, no-wrap
 msgid "first // \"-\") as $status"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6834
+#: modules/configuration.org:6826
 #, no-wrap
 msgid "select($mode != \"waiting\""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6836
+#: modules/configuration.org:6828
 #, no-wrap
 msgid "["
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6841
+#: modules/configuration.org:6833
 #, no-wrap
 msgid "if . == \"\" then \"-\""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6843
+#: modules/configuration.org:6835
 #, no-wrap
 msgid "split(\"/\")"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6844
+#: modules/configuration.org:6836
 #, no-wrap
 msgid "last"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6850
+#: modules/configuration.org:6842
 #, no-wrap
 msgid "@tsv'"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6824
+#: modules/configuration.org:6816
 #, no-wrap
 msgid ""
 "roster = ''\n"
@@ -19298,7 +19290,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6854
+#: modules/configuration.org:6846
 #, no-wrap
 msgid ""
 "felis-switch = pkgs.writeShellApplication {\n"
@@ -19317,7 +19309,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6869
+#: modules/configuration.org:6861
 #, no-wrap
 msgid ""
 "if [ \"''${1:-}\" = --list ]; then\n"
@@ -19327,7 +19319,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6874
+#: modules/configuration.org:6866
 #, no-wrap
 msgid ""
 "list=$(candidates all)\n"
@@ -19338,13 +19330,13 @@ msgid ""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6884
+#: modules/configuration.org:6876
 #, no-wrap
 msgid "fzf --ansi \\"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6880
+#: modules/configuration.org:6872
 #, no-wrap
 msgid ""
 "self=$(printf %q \"$0\")\n"
@@ -19369,7 +19361,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6897
+#: modules/configuration.org:6889
 #, no-wrap
 msgid ""
 "    id=''${selection%%$'\\t'*}\n"
@@ -19379,25 +19371,25 @@ msgid ""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6914
+#: modules/configuration.org:6906
 #, no-wrap
 msgid "awk -F'\\t' 'NF {print $1}' \\"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6915
+#: modules/configuration.org:6907
 #, no-wrap
 msgid "while read -r id; do"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6917
+#: modules/configuration.org:6909
 #, no-wrap
 msgid "awk -v id=\"$id\" 'NF {print id\"\\t\"$0}'"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6902
+#: modules/configuration.org:6894
 #, no-wrap
 msgid ""
 "felis-grep = pkgs.writeShellApplication {\n"
@@ -19423,13 +19415,13 @@ msgid ""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6927
+#: modules/configuration.org:6919
 #, no-wrap
 msgid "fzf --delimiter='\\t' --with-nth=2.. --prompt='grep scrollback> '"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6925
+#: modules/configuration.org:6917
 #, no-wrap
 msgid ""
 "selection=$(\n"
@@ -19438,7 +19430,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6930
+#: modules/configuration.org:6922
 #, no-wrap
 msgid ""
 "    id=$(printf '%s' \"$selection\" | awk -F'\\t' '{print $1; exit}')\n"
@@ -19448,7 +19440,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6937
+#: modules/configuration.org:6929
 #, no-wrap
 msgid ""
 "felis-hints = pkgs.writeShellApplication {\n"
@@ -19477,19 +19469,19 @@ msgid ""
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6973
+#: modules/configuration.org:6965
 #, no-wrap
 msgid "sed 's/^nix log //' \\"
 msgstr ""
 
 #. type: cell column 0
-#: modules/configuration.org:6974
+#: modules/configuration.org:6966
 #, no-wrap
 msgid "awk '!seen[$0]++'"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:6961
+#: modules/configuration.org:6953
 #, no-wrap
 msgid ""
 "felis-nix-log = pkgs.writeShellApplication {\n"
@@ -19518,13 +19510,13 @@ msgid ""
 msgstr ""
 
 #. type: heading **
-#: modules/configuration.org:6988
+#: modules/configuration.org:6980
 #, no-wrap
 msgid "Spotlight"
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:6990
+#: modules/configuration.org:6982
 msgid ""
 "I don't use Spotlight search, yet its indexer (=mdworker=) keeps consuming "
 "CPU, disk I/O, and disk space in the background, so I turn indexing off by "
@@ -19534,7 +19526,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:7001
+#: modules/configuration.org:6993
 #, no-wrap
 msgid ""
 "{ ... }:\n"
@@ -19549,7 +19541,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:7011
+#: modules/configuration.org:7003
 #, no-wrap
 msgid ""
 "      <<spotlight-config>>\n"
@@ -19558,13 +19550,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:7018
+#: modules/configuration.org:7010
 #, no-wrap
 msgid "spotlight-options"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:7020
+#: modules/configuration.org:7012
 #, no-wrap
 msgid ""
 "options.my.services.spotlight = {\n"
@@ -19578,7 +19570,7 @@ msgid ""
 msgstr ""
 
 #. type: paragraph
-#: modules/configuration.org:7031
+#: modules/configuration.org:7023
 msgid ""
 "=mdutil= targets all volumes with =-a= rather than just =/=: modern macOS "
 "splits the boot disk into a read-only System volume (=/=) and a writable "
@@ -19588,13 +19580,13 @@ msgid ""
 msgstr ""
 
 #. type: keyword NAME
-#: modules/configuration.org:7036
+#: modules/configuration.org:7028
 #, no-wrap
 msgid "spotlight-config"
 msgstr ""
 
 #. type: paragraph in src
-#: modules/configuration.org:7038
+#: modules/configuration.org:7030
 #, no-wrap
 msgid ""
 "config = {\n"

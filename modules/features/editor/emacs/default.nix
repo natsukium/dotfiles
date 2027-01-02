@@ -118,15 +118,7 @@ in
 
         launchd.agents = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           emacs.config.KeepAlive = lib.mkForce true;
-          emacs.config.EnvironmentVariables.PATH = lib.concatStringsSep ":" [
-            "${config.home.profileDirectory}/bin"
-            "/run/current-system/sw/bin"
-            "/nix/var/nix/profiles/default/bin"
-            "/usr/bin"
-            "/bin"
-            "/usr/sbin"
-            "/sbin"
-          ];
+          emacs.config.EnvironmentVariables.PATH = config.my.launchd.path;
         };
 
         home.packages = lib.optional pkgs.stdenv.hostPlatform.isDarwin (
