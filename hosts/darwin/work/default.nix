@@ -260,6 +260,15 @@ in
           "1"
         ];
       models.muse-glimmer-1-5-abliterated.useModelName = "glimmer_1_5";
+      # By default llama-swap runs one model at a time, so a request to either
+      # Glimmer would unload the other and its prefix cache.
+      routing.router.settings.groups.glimmer = {
+        swap = false;
+        members = [
+          "muse-glimmer-1-5"
+          "muse-glimmer-1-5-abliterated"
+        ];
+      };
       # PLaMo stays a launchd agent of its own because its vllm-metal
       # environment lives in home-manager; llama-swap only routes to it.
       peers.plamo = {
