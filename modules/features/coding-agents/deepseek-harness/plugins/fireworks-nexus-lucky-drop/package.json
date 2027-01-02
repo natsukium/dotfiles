@@ -1,0 +1,36 @@
+{
+  "name": "@local/dsh-fireworks-nexus-lucky-drop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Automatically switches fireworks-nexus DeepSeek V4.1 Flash 1214 between base and ultrafast based on Fireworks Nexus Lucky drop status, managing only existing base/ultrafast selections and falling back to base.",
+  "files": [
+    "dist",
+    "src",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "icon.svg"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
