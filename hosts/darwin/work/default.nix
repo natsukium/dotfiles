@@ -44,6 +44,15 @@ let
       lib.replaceStrings [ "/" ] [ "--" ] repo
     }/snapshots/${rev}/${variant}";
   };
+
+  abliteratedGlimmer = rec {
+    repo = "uep1up/Muse-Glimmer-1.5-30B-JA-EN-Abliterated-ExecuTorch";
+    rev = "853aa9deb0f4087e15b268315c99a1490d3a4b1e";
+    variant = "metal-int4-text-vision";
+    path = "${config.services.llama-swap.stateDir}/cache/models--${
+      lib.replaceStrings [ "/" ] [ "--" ] repo
+    }/snapshots/${rev}/${variant}";
+  };
 in
 {
   imports = [
@@ -233,6 +242,24 @@ in
       models.muse-glimmer-1-5.filters.setParamsByID."muse-glimmer-1-5:no-think" = {
         chat_template_kwargs.skip_reasoning = true;
       };
+      # An abliterated Muse Glimmer 1.5 for local security analysis. Of the
+      # abliterated exports that muse-inference can load, this is the one whose
+      # refusals were also measured in Japanese. GGUF builds and LoRA adapters
+      # are more common, but they only run on the slower llama.cpp.
+      models.muse-glimmer-1-5-abliterated.ttl = 600;
+      models.muse-glimmer-1-5-abliterated.cmd =
+        "${lib.getExe muse-inference} serve --port \${PORT} "
+        + lib.escapeShellArgs [
+          "--model"
+          abliteratedGlimmer.path
+          "--tokenizer"
+          glimmerTokenizer
+          "--context"
+          "409600"
+          "--concurrency"
+          "1"
+        ];
+      models.muse-glimmer-1-5-abliterated.useModelName = "glimmer_1_5";
       # PLaMo stays a launchd agent of its own because its vllm-metal
       # environment lives in home-manager; llama-swap only routes to it.
       peers.plamo = {
@@ -264,6 +291,28 @@ in
       RunAtLoad = true;
       StandardOutPath = "${config.services.llama-swap.stateDir}/muse-glimmer-download.log";
       StandardErrorPath = "${config.services.llama-swap.stateDir}/muse-glimmer-download.log";
+    };
+  };
+
+  launchd.daemons.muse-glimmer-abliterated-download = {
+    command = lib.escapeShellArgs [
+      (lib.getExe' pkgs.python3Packages.huggingface-hub "hf")
+      "download"
+      abliteratedGlimmer.repo
+      "--revision"
+      abliteratedGlimmer.rev
+      "--include"
+      "${abliteratedGlimmer.variant}/*"
+      "--cache-dir"
+      "${config.services.llama-swap.stateDir}/cache"
+    ];
+    serviceConfig = {
+      UserName = "_llama-swap";
+      GroupName = "_llama-swap";
+      EnvironmentVariables.HOME = config.services.llama-swap.stateDir;
+      RunAtLoad = true;
+      StandardOutPath = "${config.services.llama-swap.stateDir}/muse-glimmer-abliterated-download.log";
+      StandardErrorPath = "${config.services.llama-swap.stateDir}/muse-glimmer-abliterated-download.log";
     };
   };
 

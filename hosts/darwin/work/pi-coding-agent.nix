@@ -39,6 +39,21 @@
         };
       }
       {
+        id = "muse-glimmer-1-5-abliterated";
+        name = "Muse Glimmer 1.5 Abliterated";
+        reasoning = true;
+        input = [
+          "text"
+          "image"
+        ];
+        contextWindow = 409600;
+        thinkingLevelMap = {
+          off = null;
+          minimal = null;
+          xhigh = "xhigh";
+        };
+      }
+      {
         id = "qwen4-35b-a3b";
         name = "Qwen4 35B-A3B";
         reasoning = true;
