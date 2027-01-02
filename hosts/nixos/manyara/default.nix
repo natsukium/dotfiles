@@ -83,6 +83,15 @@
     reverse_proxy work.tail4108.ts.net:28984
   '';
 
+  # dsh only listens on loopback, so this goes through tailscale serve on
+  # kilimanjaro. Caddy rewrites Host for an HTTPS upstream, and dsh rejects a
+  # Host that differs from the browser's Origin.
+  services.caddy.virtualHosts."dsh.home.natsukium.com".extraConfig = ''
+    reverse_proxy https://kilimanjaro.tail4108.ts.net:3080 {
+      header_up Host {host}
+    }
+  '';
+
   # Holds CLOUDFLARE_API_TOKEN=<token>. The token is user-owned and limited to
   # the natsukium.com zone with Zone Read (caddy-dns/cloudflare looks up the
   # zone ID) and DNS Write (for the _acme-challenge TXT records). To reissue it

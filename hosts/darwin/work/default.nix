@@ -76,6 +76,11 @@ in
       meetingbar
     ];
 
+    my.services.deepseek-harness = {
+      enable = true;
+      publicUrl = "https://work.tail4108.ts.net/";
+    };
+
     my.services.plamo-translate = {
       enable = true;
       host = "0.0.0.0";

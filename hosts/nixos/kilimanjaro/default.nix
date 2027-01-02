@@ -26,6 +26,11 @@
     ];
 
     my.programs.calibre.enable = true;
+
+    my.services.deepseek-harness = {
+      enable = true;
+      publicUrl = "https://dsh.home.natsukium.com/";
+    };
   };
 
   inherit
